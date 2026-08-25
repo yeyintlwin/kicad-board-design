@@ -19,7 +19,7 @@ Zones are created but left unfilled; `scripts/verify.sh` fills them with
 `kicad-cli pcb drc --refill-zones --save-board`.
 
 Run with the KiCad python:
-    <KiCad>/bin/python.exe hardware/table-display/scripts/route_board.py
+    <KiCad>/bin/python.exe scripts/route_board.py
 """
 
 import heapq

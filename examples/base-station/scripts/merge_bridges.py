@@ -1,6 +1,6 @@
 """Merge crossings that should have been one bridge, on a board already routed.
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/merge_bridges.py [--dry-run]
+    <KiCad>/bin/python.exe scripts/merge_bridges.py [--dry-run]
 
 ONE BRIDGE OVER PARALLEL RIVERS
 When a track has to get past four others running side by side, it should dive

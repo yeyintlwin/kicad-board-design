@@ -5,7 +5,7 @@ board file the previous one saved. There is no build system, no in-memory
 pipeline object and no interactive editing. The `.kicad_pcb` file on disk is the
 interface between stages.
 
-Everything below was read from `hardware/base-station/` at commit `f0b9cab`.
+Everything below was read from `examples/base-station/` at commit `f0b9cab`.
 Where a document in the repository disagrees with the code, the code is what is
 reported and the disagreement is named.
 
@@ -68,7 +68,7 @@ under KiCad's Python like the rest.
 
 ```sh
 KIPY="$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe"
-cd hardware/base-station
+cd examples/base-station
 
 python  scripts/make_libraries.py          # symbols + socket footprints
 python  scripts/make_schematic.py          # the .kicad_sch
@@ -316,7 +316,7 @@ kicad-cli pcb drc --severity-all --schematic-parity \
 `--refill-zones --save-board` means the last stage in the pipeline writes the
 board. Anyone treating verify as a reporter will be confused when the file
 changes, and when pour-island queries return nothing before it has run —
-`hardware/lib/design.py`'s `pour_islands()` reads filled polygons out of the
+`lib/design.py`'s `pour_islands()` reads filled polygons out of the
 board text and says so itself: "only meaningful after the zones have been
 filled".
 
@@ -416,7 +416,7 @@ clearance.
 
 ## Settings live in design.toml, not in the scripts
 
-The intent, from `hardware/lib/config.py`:
+The intent, from `lib/config.py`:
 
 > Because changing a number should not mean opening a Python file, and because
 > the number that matters is usually the one nobody remembers is there. One file
@@ -430,7 +430,7 @@ silently route the board with a clearance of None." That is the same principle a
 `place_board` refusing to save and the pruner raising rather than trimming
 copper. A stage that cannot do its job stops.
 
-`hardware/lib/config.py` knows about no particular board. A new project writes
+`lib/config.py` knows about no particular board. A new project writes
 its own `design.toml` with the same section names and gets the same tooling.
 
 ### But no script reads it yet
@@ -553,11 +553,10 @@ manual.
 create and list Gerbers, drill, BOM, CPL, renders, a bring-up README and a
 test-point checklist as still to write — so the gap is recorded, not forgotten.
 
-The two committed renders, `build/board-top.png` and `build/zoom.png`, were made
-by a command nobody wrote down: a grep of `hardware/` and `docs/` for `board-top`
-or `zoom.png` finds nothing outside the files themselves. They cannot be
-regenerated from the repository, which makes them the only artefacts here that
-the scripts do not own.
+No script renders the board to an image. The KiCad renders behind these
+measurements were made by hand, are not in this repository, and nothing here
+regenerates them. What the scripts do produce is the layout preview: run
+`scripts/preview_layout.py` and open the page it writes into `build/`.
 
 ---
 

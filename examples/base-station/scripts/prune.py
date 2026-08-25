@@ -1,7 +1,7 @@
 """Delete copper whose end connects to nothing. A separate process on purpose.
 
-    "<KiCad>/bin/python.exe" hardware/base-station/scripts/prune.py
-    "<KiCad>/bin/python.exe" hardware/base-station/scripts/prune.py --dry-run
+    "<KiCad>/bin/python.exe" scripts/prune.py
+    "<KiCad>/bin/python.exe" scripts/prune.py --dry-run
 
 route_board.py already runs this at the end of a full routing run. This exposes
 the same pass on its own, for the case a full run is exactly what must not

@@ -1,7 +1,7 @@
 """Remove named pieces of copper that connect nothing, and only those.
 
-    <KiCad>/bin/python.exe hardware/table-display/scripts/tidy_copper.py --dry-run
-    <KiCad>/bin/python.exe hardware/table-display/scripts/tidy_copper.py
+    <KiCad>/bin/python.exe scripts/tidy_copper.py --dry-run
+    <KiCad>/bin/python.exe scripts/tidy_copper.py
 
 Routing by hand leaves crumbs: a via that ended up with copper on one layer
 only, a track fourteen micrometres long left behind by a click. None of them

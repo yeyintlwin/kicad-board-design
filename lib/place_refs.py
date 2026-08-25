@@ -1,7 +1,7 @@
 """Move silkscreen reference designators off whatever they are sitting on.
 
-    python hardware/lib/place_refs.py <board.kicad_pcb> --dry-run
-    python hardware/lib/place_refs.py <board.kicad_pcb>
+    python lib/place_refs.py <board.kicad_pcb> --dry-run
+    python lib/place_refs.py <board.kicad_pcb>
 
 WHAT IT IS FOR
 A designator lands wherever its footprint library put it, which on a crowded

@@ -1,7 +1,7 @@
 """Read a board's settings, and answer what a change to them costs.
 
-    <KiCad>/bin/python.exe hardware/lib/config.py <board>/design.toml
-    <KiCad>/bin/python.exe hardware/lib/config.py <board>/design.toml routing
+    <KiCad>/bin/python.exe lib/config.py examples/<board>/design.toml
+    <KiCad>/bin/python.exe lib/config.py examples/<board>/design.toml routing
 
 The first form prints the pipeline: every stage, what it reads, how long it
 takes, and what has to run again after it. The second names a settings section

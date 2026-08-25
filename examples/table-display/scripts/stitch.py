@@ -1,8 +1,8 @@
 """Tie the table display's two ground pours together.
 
-    <KiCad>/bin/python.exe hardware/table-display/scripts/stitch.py --dry-run
-    <KiCad>/bin/python.exe hardware/table-display/scripts/stitch.py
-    <KiCad>/bin/python.exe hardware/table-display/scripts/stitch.py --pitch 10
+    <KiCad>/bin/python.exe scripts/stitch.py --dry-run
+    <KiCad>/bin/python.exe scripts/stitch.py
+    <KiCad>/bin/python.exe scripts/stitch.py --pitch 10
 
 Two passes, in the order they earn their place:
 
@@ -14,7 +14,7 @@ Two passes, in the order they earn their place:
 It reads the copper that is already there rather than assuming the router put it
 there, so it works over a board somebody routed by hand. Everything it needs to
 know about clearances, via sizes and the grid it asks route_board.py; the
-passes themselves are in hardware/lib/stitching.py, shared with the base
+passes themselves are in lib/stitching.py, shared with the base
 station.
 
 Run after the signals are routed and before scripts/zones.py, then refill:

@@ -1,6 +1,6 @@
 """Take the saw teeth out of finished routing, using the router's own rules.
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/straighten.py [--dry-run]
+    <KiCad>/bin/python.exe scripts/straighten.py [--dry-run]
 
 A grid search turns by stepping - right, down, right, down - and mitring each of
 those corners decorates the staircase instead of removing it. Half the segments

@@ -1,6 +1,6 @@
 """Draw a spiral bus, in the only geometry a board is allowed: 0, 45 and 90.
 
-    python hardware/lib/spiral.py > /tmp/spiral.html
+    python lib/spiral.py > /tmp/spiral.html
 
 WHY AN OCTAGON AND NOT A CIRCLE
 A PCB track can only run along an axis or at 45 degrees to one. A circle is

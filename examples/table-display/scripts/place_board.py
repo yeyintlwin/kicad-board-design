@@ -5,7 +5,7 @@ produces the same board. Routing and zone fills belong to Task 5 and are not
 done here.
 
 Run with the KiCad python:
-    <KiCad>/bin/python.exe hardware/table-display/scripts/place_board.py
+    <KiCad>/bin/python.exe scripts/place_board.py
 """
 
 import os
@@ -21,7 +21,7 @@ BOARD_PATH = os.path.join(PROJECT, "table-display.kicad_pcb")
 LOCAL_PRETTY = os.path.join(PROJECT, "table-display.pretty")
 
 # The block machinery - declaring, placing, grouping and checking - is shared
-# with the base station and lives in hardware/lib. None of it knows about either
+# with the base station and lives in lib/. None of it knows about either
 # board, so keeping a second copy here would only be somewhere for the two to
 # drift apart.
 LIB = os.path.join(os.path.dirname(os.path.dirname(PROJECT)), "lib")

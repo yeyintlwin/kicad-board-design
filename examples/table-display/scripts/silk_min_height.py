@@ -1,7 +1,7 @@
 """Raise every silkscreen text that is shorter than the fab can print.
 
-    python hardware/table-display/scripts/silk_min_height.py --dry-run
-    python hardware/table-display/scripts/silk_min_height.py
+    python scripts/silk_min_height.py --dry-run
+    python scripts/silk_min_height.py
 
 WHY 0.8 mm
 That is JLCPCB's published silkscreen minimum - 0.8 mm character height with a

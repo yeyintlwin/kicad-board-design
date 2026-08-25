@@ -1,7 +1,7 @@
 """Finish the last connections a hand-routed board is missing.
 
-    <KiCad>/bin/python.exe hardware/table-display/scripts/close_gaps.py --dry-run
-    <KiCad>/bin/python.exe hardware/table-display/scripts/close_gaps.py
+    <KiCad>/bin/python.exe scripts/close_gaps.py --dry-run
+    <KiCad>/bin/python.exe scripts/close_gaps.py
 
 Routing by hand leaves ends. This connects a named pad to the copper its net
 already has, using the board's own A* search over the board's own occupancy grid

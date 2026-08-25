@@ -1,10 +1,10 @@
 """Draw the table display's planned placement as a web page.
 
-    <KiCad>/bin/python.exe hardware/table-display/scripts/preview_layout.py
+    <KiCad>/bin/python.exe scripts/preview_layout.py
     python -m http.server 8348 --directory build      # then open the page
 
 The drawing, the measuring and the overlap colouring are all in
-hardware/lib/preview.py, shared with the base station. What is here is only what
+lib/preview.py, shared with the base station. What is here is only what
 is true of this board: which colour each block gets, what each block is for, and
 what leaves the edges.
 """

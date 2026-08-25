@@ -5,7 +5,7 @@ there is ONE footprint for them drawn here and placed twice, and TWO symbols
 that differ only in which GPIO number each D-pin carries. Revision B adds a
 third socket for the W5500 Ethernet module, which is a different shape entirely.
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/make_libraries.py
+    <KiCad>/bin/python.exe scripts/make_libraries.py
 
 Writes, deterministically, so re-running produces byte-identical files:
     ../base-station.kicad_sym                     XIAO_ESP32S3, XIAO_ESP32C3,

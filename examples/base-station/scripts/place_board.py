@@ -1,6 +1,6 @@
 """Place the base-station carrier PCB, revision B (plan Task 4).
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/place_board.py
+    <KiCad>/bin/python.exe scripts/place_board.py
 
 Re-runnable and idempotent: every position is absolute, so running it twice
 produces the same board. Routing and pours belong to Task 5.
@@ -47,7 +47,7 @@ PROJECT = os.path.dirname(HERE)
 BOARD_PATH = os.path.join(PROJECT, "base-station.kicad_pcb")
 
 # The block machinery - declaring, placing, grouping and checking - is shared
-# with the table display and lives in hardware/lib. None of it knows about
+# with the table display and lives in lib/. None of it knows about
 # either board, so a second copy would only be somewhere for the two to drift.
 LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "lib")
 if LIB not in sys.path:
@@ -371,7 +371,7 @@ def side_of(parts):
 def check_layout():
     """Blocks may not overlap each other, an M3 hole's clearance, or the margin.
 
-    The rule and the reasoning are in hardware/lib/layout.py; what belongs to
+    The rule and the reasoning are in lib/layout.py; what belongs to
     this board is the margin and the four screw holes that go through it.
     """
     keepouts = [("M3 at (%.1f, %.1f)" % (x, y), x - 3.2, y - 3.2,

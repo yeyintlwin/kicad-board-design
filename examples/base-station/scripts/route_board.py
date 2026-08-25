@@ -1,6 +1,6 @@
 """Route the base-station carrier PCB (plan Task 5, steps 1-2).
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/route_board.py
+    <KiCad>/bin/python.exe scripts/route_board.py
 
 The routing engine is the one the table display uses, unchanged: a deterministic
 grid A* over both copper layers, because kicad-cli has no autorouter and KiCad

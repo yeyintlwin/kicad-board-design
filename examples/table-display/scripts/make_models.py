@@ -18,7 +18,7 @@ KiCad's VRML convention is one unit = 0.1 inch, so millimetres are divided by
 2.54 and the footprint's model scale stays at 1.
 
 Run with any Python:
-    python hardware/table-display/scripts/make_models.py
+    python scripts/make_models.py
 """
 
 import os

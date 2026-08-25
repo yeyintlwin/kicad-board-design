@@ -13,7 +13,7 @@ this script writes carries a `BS_` name, and a re-run deletes exactly those and
 regenerates them, which keeps the board a pure function of the scripts.
 
 Run after `route_board.py`:
-    <KiCad>/bin/python.exe hardware/base-station/scripts/zones.py
+    <KiCad>/bin/python.exe scripts/zones.py
 """
 
 import hashlib

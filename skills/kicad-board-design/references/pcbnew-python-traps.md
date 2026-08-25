@@ -9,7 +9,7 @@ returns `10.0.3`. Board format `20260206`.
 
 Only the interpreter shipped inside KiCad carries `pcbnew`. A system Python
 fails with an `ImportError` several frames deep, so fail early instead —
-`hardware/lib/design.py:require_pcbnew_python()`.
+`lib/design.py:require_pcbnew_python()`.
 
 Two claims that this repository's own comments still make **do not reproduce**
 on this build. They are corrected in the last section rather than deleted,
@@ -51,7 +51,7 @@ a1[0] is a2[0]:      False
 ```
 
 **What it looks like when it goes wrong.** Anything that remembers copper by
-`id()` between two reads silently forgets it. `hardware/lib/design.py` records
+`id()` between two reads silently forgets it. `lib/design.py` records
 that this "bit three times in one afternoon".
 
 **What to do instead.** Recognise copper by geometry, not by object. That is
@@ -411,7 +411,7 @@ pcbnew has BOARD_NETLIST_UPDATER: False
 ```
 
 **What to do instead.** Do the job by hand, which is what
-`hardware/base-station/scripts/import_netlist.py` is: export the netlist with
+`examples/base-station/scripts/import_netlist.py` is: export the netlist with
 `kicad-cli sch export netlist --format kicadsexpr`, load every footprint from its
 library, add it to the board, create every net, bind every pad.
 
@@ -507,7 +507,7 @@ Kept here because they cost the same kind of time.
 
 Each trap above was checked by running a short script under
 `<KiCad>/bin/python.exe -u` against
-`hardware/base-station/base-station.kicad_pcb`. Nothing was saved. Two rules make
+`examples/base-station/base-station.kicad_pcb`. Nothing was saved. Two rules make
 that safe and readable:
 
 1. **One variant per process.** Several of these traps end the process, so a

@@ -21,7 +21,7 @@ carries the three properties has their values rewritten to match the table
 below rather than being skipped, so the table is the single place a part number
 is decided and the schematic follows it.
 
-    python hardware/table-display/scripts/add_mpns.py
+    python scripts/add_mpns.py
 """
 
 import os

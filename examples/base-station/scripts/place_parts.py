@@ -1,7 +1,7 @@
 """Move a named handful of footprints, and nothing else.
 
-    "<KiCad>/bin/python.exe" hardware/base-station/scripts/place_parts.py --dry-run
-    "<KiCad>/bin/python.exe" hardware/base-station/scripts/place_parts.py
+    "<KiCad>/bin/python.exe" scripts/place_parts.py --dry-run
+    "<KiCad>/bin/python.exe" scripts/place_parts.py
 
 WHY THIS EXISTS AND place_board.py DOES NOT DO IT
 place_board.py positions every footprint on the board from one table. That is

@@ -1,9 +1,9 @@
 """Build the table display's JLCPCB order package.
 
-    python hardware/table-display/scripts/fab.py
-    python hardware/table-display/scripts/fab.py --skip-drc
+    python scripts/fab.py
+    python scripts/fab.py --skip-drc
 
-Plain Python, not KiCad's. The steps are in hardware/lib/fabrication.py, shared
+Plain Python, not KiCad's. The steps are in lib/fabrication.py, shared
 with the base station; what is here is what the files cannot say about this
 board.
 

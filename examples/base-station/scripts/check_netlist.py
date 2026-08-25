@@ -6,7 +6,7 @@ for, and that no pin acquired a net it was never given. A label typo, a pin that
 landed off grid, or a stub drawn in the wrong direction all show up here and
 nowhere else.
 
-    python hardware/base-station/scripts/check_netlist.py
+    python scripts/check_netlist.py
 
 Exits non-zero on any difference, so it can gate a commit.
 """

@@ -54,16 +54,16 @@ is poured on both layers and stitched with vias.
 
 ## The two example boards
 
-Both live in this repository, under `hardware/`.
+Both live in this repository, under `examples/`.
 
-**Base station carrier** — `hardware/base-station/`. A 100 × 92 mm two-layer
+**Base station carrier** — `examples/base-station/`. A 100 × 92 mm two-layer
 carrier: a 9–12 V barrel jack with reverse-polarity protection, a buck regulator
 making 5 V, a 3.3 V LDO, a W5500 Ethernet jack, two socketed Seeed XIAO ESP32
 modules (a gateway and a table radio), indicators, a setup button, a UART header
 and test points. It is laid out in nine functional blocks. This is the board the
 method was finished on, and the only one with the full pipeline.
 
-**Table display** — `hardware/table-display/`. A roughly 59 × 29 mm board that
+**Table display** — `examples/table-display/`. A roughly 59 × 29 mm board that
 sits directly behind a 2.13-inch e-paper panel: a soldered-down XIAO ESP32-C3, a
 24-pin 0.5 mm ZIF for the panel FPC, the SSD1680 boost circuit, and a protected
 single-cell LiPo. It is the same engine one board older — no generated
@@ -76,12 +76,11 @@ most of them.
 
 | | |
 |---|---|
-| Spec | `docs/superpowers/specs/2026-08-09-table-display-base-station-kicad-design.md` — revision B, sections B1 to B13, carries most of the rules with the reason for each |
-| Plan | `docs/superpowers/plans/2026-08-09-base-station-kicad-plan.md` — including a long record of what went wrong and what fixed it |
-| Scripts | `hardware/base-station/scripts/`, `hardware/table-display/scripts/` |
-| Shared library | `hardware/lib/design.py` (reading a board in Python), `hardware/lib/config.py` (the settings loader) |
-| Settings | `hardware/base-station/design.toml` — every tunable, plus the pipeline table |
-| Routing history | `hardware/base-station/ROUTING-LOG.md` — one row per routing change, so a number already tried is not tried again |
+| Rules, with the reason for each | `references/design-rules.md` |
+| Scripts | `examples/base-station/scripts/`, `examples/table-display/scripts/` |
+| Shared library | `lib/design.py` (reading a board in Python), `lib/config.py` (the settings loader) |
+| Settings | `examples/base-station/design.toml` — every tunable, plus the pipeline table |
+| Routing history | `examples/base-station/ROUTING-LOG.md` — one row per routing change, so a number already tried is not tried again |
 
 ## Two things to know before trusting a number
 

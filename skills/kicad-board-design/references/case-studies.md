@@ -18,7 +18,7 @@ do not, so both are given.
 start the routing again in the search rather than in post-passes on finished
 copper. The placement is untouched. So opening `base-station.kicad_pcb` will not
 reproduce the measurements below; they are history, and the scripts that made
-them are still the scripts. `hardware/base-station/ROUTING-LOG.md` carries the
+them are still the scripts. `examples/base-station/ROUTING-LOG.md` carries the
 routing on from there.
 
 **Two of the entries are still live problems**, not history: the settings file
@@ -1120,7 +1120,7 @@ space is still being allocated. Do it when allocation is finished.
 checking clearance is geometry.
 
 **What broke it.** Three passes tried it and produced boards with shorts in
-them: 39, 39 and 41 DRC violations. `hardware/lib/design.py` records the same
+them: 39, 39 and 41 DRC violations. `lib/design.py` records the same
 conclusion independently — "three attempts at a private reimplementation
 produced three boards with shorts in them" — and states the policy: there is no
 clearance checker in that library and there will not be one.
@@ -1549,12 +1549,12 @@ plausible board that is wrong in a way only a render will show.
 
 ## E2. The config file is the source of the numbers — **live problem**
 
-**The belief.** `hardware/base-station/design.toml` collects every tunable in one
+**The belief.** `examples/base-station/design.toml` collects every tunable in one
 place with the reason beside it, so a reader changes a number there and re-runs
 the stage the pipeline table names.
 
-**What broke it.** No script reads it. Grepping `hardware/` for `design.toml` or
-an import of `config` matches nothing outside `hardware/lib/config.py` itself —
+**What broke it.** No script reads it. Grepping the repository for `design.toml` or
+an import of `config` matches nothing outside `lib/config.py` itself —
 its own docstring, its `load()` helper and its usage line. No pipeline stage
 imports it. Every value is still a module constant in the script that uses it:
 

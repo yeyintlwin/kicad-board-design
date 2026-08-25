@@ -2,7 +2,7 @@
 
 Everything here was re-checked against KiCad 10.0.3 on Windows, running the
 bundled interpreter at `<KiCad>/bin/python.exe` against
-`hardware/base-station/base-station.kicad_pcb` (board format `20260206`, 61
+`examples/base-station/base-station.kicad_pcb` (board format `20260206`, 61
 footprints, 797 tracks and vias). Nothing was saved during the checks.
 `pcbnew.GetBuildVersion()` returns `10.0.3`.
 
@@ -10,7 +10,7 @@ Two facts about the API frame the whole method:
 
 - **Only the interpreter inside KiCad carries `pcbnew`.** A system Python fails
   with an `ImportError` several frames deep, so say so in one line instead.
-  `hardware/lib/design.py:require_pcbnew_python()` is that line, and it is worth
+  `lib/design.py:require_pcbnew_python()` is that line, and it is worth
   knowing that as written it can never fire: `design.py` imports `pcbnew` at
   module scope (line 35), so the `ImportError` arrives before the guard runs.
   The check belongs in the script, not in the library the script imports.
@@ -574,12 +574,12 @@ Every figure above came from a short script run as
 
 ```
 "$LOCALAPPDATA/Programs/KiCad/10.0/bin/python.exe" -u probe.py \
-    hardware/base-station/base-station.kicad_pcb
+    examples/base-station/base-station.kicad_pcb
 ```
 
 with nothing saved. The board changes as the project moves, and one of these
 numbers has already moved: the 797 is the routed board of 2026-08-12, 605 tracks
-and 192 vias, which `hardware/base-station/ROUTING-LOG.md` records being
+and 192 vias, which `examples/base-station/ROUTING-LOG.md` records being
 stripped the same day so the routing could be started again. Every trap that
 needs copper on the board has to be re-run against a routed one. The 61
 footprints and 62 `embedded_fonts` still hold, and none of the behaviours have

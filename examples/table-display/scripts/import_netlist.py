@@ -19,7 +19,7 @@ It is a re-runnable build step, not a one-shot:
 
 Usage (KiCad's own Python, which is the only one carrying pcbnew):
 
-  "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/table-display/scripts/import_netlist.py
+  "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/import_netlist.py
 
   --netlist PATH   use an already exported netlist instead of running kicad-cli
   --restage        force every footprint back to its staging slot, losing placement

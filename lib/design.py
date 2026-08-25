@@ -1,7 +1,7 @@
 """Handles for picking a KiCad board up and turning it over in Python.
 
     import sys, os
-    sys.path.insert(0, os.path.join(<hardware>, "lib"))
+    sys.path.insert(0, os.path.join(<repo root>, "lib"))
     import design
 
     board = design.open_board(path)

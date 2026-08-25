@@ -1,6 +1,6 @@
 """Draw the base station's planned placement as a web page.
 
-    <KiCad>/bin/python.exe hardware/base-station/scripts/preview_layout.py
+    <KiCad>/bin/python.exe scripts/preview_layout.py
     python -m http.server 8347 --directory build            # then open the page
 
 WHY THIS EXISTS
@@ -10,7 +10,7 @@ first thing: it shows the board to scale, every functional block as a labelled
 frame, and every part drawn at its true courtyard size, so the layout can be
 argued about while changing it still costs one line in BLOCKS.
 
-The drawing itself is in hardware/lib/preview.py, shared with the table display.
+The drawing itself is in lib/preview.py, shared with the table display.
 What is here is only what is true of this board: a colour and a sentence per
 block, and the list of what leaves the edges.
 """

@@ -51,7 +51,7 @@ Everything here was verified against the base-station scripts at commit
   with the `abs(cross) > 1000` bug described in section 6, and that script's
   `main()` has the call commented out rather than the bug fixed.
 - **`design.toml` is documentation, not configuration.** Its header says the
-  scripts read it. They do not — no script imports `hardware/lib/config.py`, and
+  scripts read it. They do not — no script imports `lib/config.py`, and
   every number below still lives as a module constant in the script that uses
   it. Changing a value in `design.toml` and re-running a stage does nothing.
 
@@ -578,7 +578,7 @@ difference measured. Nothing on the routing path ever sets it.
 ### The shape: long runs, small cuts
 
 The 45° cut is the **short** part of a corner, not the long part. The reference
-is `hardware/lib/spiral.py`, which draws a five-turn planar coil in legal
+is `lib/spiral.py`, which draws a five-turn planar coil in legal
 geometry: 5.2 mm straight sides, 1.98 mm cuts, a ratio of about 2.6.
 
 Three settings produce that shape, and they do different jobs:
@@ -969,7 +969,7 @@ Carry these forward honestly; a reader who assumes otherwise will waste a day.
 
 | Claim | Reality |
 |---|---|
-| "The scripts read `design.toml`" (its own header) | No script imports it or `hardware/lib/config.py`. Every number is still a module constant. The values agree today; nothing enforces it. |
+| "The scripts read `design.toml`" (its own header) | No script imports it or `lib/config.py`. Every number is still a module constant. The values agree today; nothing enforces it. |
 | `min_segment = 1.0` in `design.toml [shape]` | Not read by any script. `straighten.py` has no such constant. |
 | The pipeline table in `design.toml` | Lists ten stages and does not include `straighten.py`, which is committed and runs between `merge_bridges.py` and `zones.py`. Nothing else references it either. |
 | `stitch` as a pipeline stage | It is `add_stitching_vias()` called inside `route_board.main()`. Changing a stitching number costs a full 20-minute re-route, not the 63 s the table reports. `design.toml` says so itself. |

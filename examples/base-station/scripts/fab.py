@@ -1,7 +1,7 @@
 """Build the JLCPCB order package: gerbers, drill, BOM and placement file.
 
-    python hardware/base-station/scripts/fab.py
-    python hardware/base-station/scripts/fab.py --skip-drc
+    python scripts/fab.py
+    python scripts/fab.py --skip-drc
 
 Plain Python, not KiCad's - this only drives kicad-cli and rewrites two CSV
 headers, so it runs anywhere.

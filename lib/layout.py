@@ -1,7 +1,7 @@
 """Blocks: declare a board as functional groups, then place and check them.
 
     import sys, os
-    sys.path.insert(0, os.path.join(<hardware>, "lib"))
+    sys.path.insert(0, os.path.join(<repo root>, "lib"))
     import layout
 
     problems = layout.check_layout(BLOCKS, (LEFT, TOP, RIGHT, BOTTOM))

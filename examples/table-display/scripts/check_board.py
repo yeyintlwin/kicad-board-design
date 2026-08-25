@@ -4,7 +4,7 @@ Read-only. Run it in a fresh process after import_netlist.py (or after any place
 work) to confirm the board still carries every component and that each net resolved to
 the net class the project file assigns it.
 
-  "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/table-display/scripts/check_board.py
+  "C:/Program Files/KiCad/10.0/bin/python.exe" scripts/check_board.py
 
 Exits non-zero if the expected footprint count is given and does not match.
 

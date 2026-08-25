@@ -1,6 +1,6 @@
-"""Generate hardware/base-station/base-station.kicad_sch (revision B).
+"""Generate examples/base-station/base-station.kicad_sch (revision B).
 
-    python hardware/base-station/scripts/make_schematic.py
+    python scripts/make_schematic.py
 
 Deterministic: every UUID is derived from the thing it names, so re-running
 produces a byte-identical file and the diff of a real change is only that change.
@@ -25,7 +25,7 @@ directions and fails on any difference. It has already earned its place once, on
 a rotation sign that swapped both pins of every rotated two-terminal part while
 ERC stayed clean.
 
-Governing design: docs/superpowers/specs/2026-08-09-table-display-base-station-kicad-design.md
+Governing design: skills/kicad-board-design/references/design-rules.md
 """
 
 import io

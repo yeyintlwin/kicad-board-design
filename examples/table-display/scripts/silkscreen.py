@@ -1,7 +1,7 @@
 """Rewrite the board's printed markings, without touching anything else.
 
-    <KiCad>/bin/python.exe hardware/table-display/scripts/silkscreen.py --dry-run
-    <KiCad>/bin/python.exe hardware/table-display/scripts/silkscreen.py
+    <KiCad>/bin/python.exe scripts/silkscreen.py --dry-run
+    <KiCad>/bin/python.exe scripts/silkscreen.py
 
 The markings themselves live in place_board.py, next to the placement they
 describe. This applies them to a board that is already routed, which

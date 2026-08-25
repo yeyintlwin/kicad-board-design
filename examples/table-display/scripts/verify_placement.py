@@ -1,7 +1,7 @@
 """Report the placed board: positions, outline containment, and key clearances.
 
 Read-only. Run with the KiCad python:
-    <KiCad>/bin/python.exe hardware/table-display/scripts/verify_placement.py
+    <KiCad>/bin/python.exe scripts/verify_placement.py
 """
 
 import math

@@ -4,7 +4,7 @@
 #  the change invalidates, and nothing else. The scripts read this file; they do
 #  not carry their own copies of these numbers any more.
 #
-#  Read it with:  <KiCad>/bin/python.exe ../lib/config.py design.toml
+#  Read it with:  <KiCad>/bin/python.exe ../../lib/config.py design.toml
 
 [board]
 # The outline, in millimetres, on the same page coordinates the schematic uses.
