@@ -320,7 +320,8 @@ Two traps worth knowing before you copy anything:
 
 - **The two examples do not name the board frame the same way.** `base-station`
   uses `LEFT`/`TOP`/`RIGHT`/`BOTTOM` (`place_board.py:59-60`); `table-display`
-  uses `BOARD_L`/`BOARD_T`/`BOARD_R`/`BOARD_B` (`place_board.py:36-37`). Copying
+  uses `BOARD_L`/`BOARD_T`/`BOARD_R`/`BOARD_B`
+  (`table-display/scripts/place_board.py:36-37`). Copying
   snippets from both will not line up.
 - **Inherited constants go stale quietly.** The base station's own staging area
   is the example: `STAGE_Y0 = 133.0` with an outline running from y 80 to 172, so

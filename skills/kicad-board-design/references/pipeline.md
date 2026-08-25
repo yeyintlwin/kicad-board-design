@@ -108,7 +108,7 @@ python -m http.server 8347 --directory build
 
 ## The stages
 
-Ten stages are declared as data in `design.toml` lines 135–213 — one
+Ten stages are declared as data in `design.toml` lines 183–261 — one
 `[[pipeline]]` table each, carrying `name`, `run`, `seconds`, `settings`,
 `invalidates` and `note`. The table is readable by a tool and by a person
 without opening a Python file.
@@ -697,29 +697,29 @@ still a module constant:
 
 | Setting | In `design.toml` | Still hard-coded at |
 |---|---|---|
-| `routing.grid` | 0.10 | `route_board.py:75` |
-| `routing.via_cost` | 25 | `route_board.py:112` |
-| `routing.step_cost_*` | 10 / 100 | `route_board.py:143` |
-| `routing.mitre` | 0.4 | `route_board.py:631` |
-| `routing.max_bottom_run` | 6.0 | `route_board.py:149` |
-| `routing.min_bottom_run` | 0.85 | `route_board.py:154` |
-| `rules.clearance` | 0.20 | `route_board.py:77`, `zones.py:47` |
-| `rules.mask_bridge` | 0.25 | `route_board.py:164` |
-| `stitching.lattice_pitch` | 7.0 | `route_board.py:1100` |
-| `stitching.min_via_spacing` | 1.0 | `route_board.py:1079` |
-| `stitching.return_via_radius` | 0.95 | `route_board.py:1109` |
-| `stitching.tie_search` | 8.0 mm | `route_board.py:1084` as 80 cells |
-| `rules.signal_width` | 0.25 | `route_board.py:96` |
-| `rules.power_width` | 0.50 | `route_board.py:98` |
-| `rules.edge_clearance` | 0.50 | `route_board.py:64` |
-| `rules.via_diameter` | 0.60 | `route_board.py:110` |
-| `rules.via_drill` | 0.30 | `route_board.py:111` |
+| `routing.grid` | 0.10 | `route_board.py:76` |
+| `routing.via_cost` | 25 | `route_board.py:113` |
+| `routing.step_cost_*` | 10 / 100 | `route_board.py:144` |
+| `routing.mitre` | 0.4 | `route_board.py:1086` |
+| `routing.max_bottom_run` | 6.0 | `route_board.py:169` |
+| `routing.min_bottom_run` | 0.85 | `route_board.py:262` |
+| `rules.clearance` | 0.20 | `route_board.py:78`, `zones.py:47` |
+| `rules.mask_bridge` | 0.25 | `route_board.py:288` |
+| `stitching.lattice_pitch` | 7.0 | `route_board.py:1559` as `STITCH_PITCH` |
+| `stitching.min_via_spacing` | 1.0 | `route_board.py:1538` |
+| `stitching.return_via_radius` | 0.95 | `route_board.py:1568` |
+| `stitching.tie_search` | 8.0 mm | `route_board.py:1543` as `TIE_SEARCH_CELLS = 80` |
+| `rules.signal_width` | 0.25 | `route_board.py:97` |
+| `rules.power_width` | 0.50 | `route_board.py:99` |
+| `rules.edge_clearance` | 0.50 | `route_board.py:65` |
+| `rules.via_diameter` | 0.60 | `route_board.py:111` |
+| `rules.via_drill` | 0.30 | `route_board.py:112` |
 | `shape.merge_gap` | 6.0 | `merge_bridges.py:56` |
-| `order.priority` | 28 net names | `route_board.py:180-201`, the same 28 in the same order |
-| `order.power_nets` | 9 net names | `route_board.py:174` |
-| `order.ground_net` | `GND` | `route_board.py:170`, `zones.py` via `require_gnd` |
-| `board.*`, `board.side_margin` | 100/80/200/172, 9.0 | `place_board.py:50-51, 71` |
-| `board.corner_radius` | 3.0 | `place_board.py:53` |
+| `order.priority` | 28 net names | `route_board.py:304-324`, the same 28 in the same order |
+| `order.power_nets` | 9 net names | `route_board.py:298-299` |
+| `order.ground_net` | `GND` | `route_board.py:294`, `zones.py` via `require_gnd` |
+| `board.*`, `board.side_margin` | 100/80/200/172, 9.0 | `place_board.py:59-60, 80` |
+| `board.corner_radius` | 3.0 | `place_board.py:62` |
 
 The `[order]` rows matter most, because they are the ones a reader is most
 likely to reach for: routing order is the thing you change when a net will not
@@ -737,7 +737,7 @@ numbers and of the pipeline graph, and change the constant in the script as well
 ### One number that is genuinely shared, and why
 
 The board frame is shared between stages by importing `place_board`, not through
-the config file. `route_board.py:57` and `zones.py:35` both `import place_board`
+the config file. `route_board.py:58` and `zones.py:35` both `import place_board`
 and take `LEFT/TOP/RIGHT/BOTTOM` from it.
 
 That is not laziness — it is the fix for the worst geometry failure in the
@@ -770,7 +770,7 @@ grid once per net *and* once more after every straightened chain — 28 nets plu
 orders of magnitude below the router, which is the only comparison that matters.
 
 **2. Stitching is not a stage.** It is `add_stitching_vias()` called from
-`route_board.main()` at line 1527. It cannot be lifted out as written, because it
+`route_board.main()` at line 1986. It cannot be lifted out as written, because it
 consumes two things only the router has: the live occupancy grid, mutated by
 every routed net, and `SIGNAL_VIAS` — a module-global list that starts empty and
 is appended to inside `emit()` as each signal via is placed. A standalone
@@ -783,9 +783,9 @@ wrong: "STILL INSIDE THE ROUTER, so changing a stitching number costs a full
 re-route. Splitting it out is the next job." That is the behaviour to copy —
 a declared cost that is wrong should say so.
 
-**3. The strip's position is stated twice, differently.** `design.toml:177`
+**3. The strip's position is stated twice, differently.** `design.toml:225`
 puts `zones.py --strip` inside the route stage. The docstring of
-`require_clean_board` (`route_board.py:315`, the ordering on line 322) puts it
+`require_clean_board` (`route_board.py:444`, the ordering on line 451) puts it
 first of all: `zones.py --strip → place_board.py → route_board.py →
 zones.py`, before placement. Both work — the strip only removes copper and
 zones, and placement does not care. Pick one and note the other rather than

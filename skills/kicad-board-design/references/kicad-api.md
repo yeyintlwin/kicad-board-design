@@ -138,7 +138,7 @@ naming `SwigPyObject`, or with `SwigPyObject is not iterable` raised from inside
 middle of it.
 
 **Correction to a comment in this repository.**
-`route_board.py:prune_dangling()` (line 1310) blames "`board.Remove()` followed
+`route_board.py:prune_dangling()` (line 1769) blames "`board.Remove()` followed
 by `RecalculateRatsnest()`". The ratsnest rebuild is not involved: the probe
 above interleaves `Remove()` with fresh `GetTracks()` calls, calls no ratsnest
 function anywhere, and breaks on round two. The two-round budget that comment
@@ -149,8 +149,8 @@ defends is still correct. The stated cause is not.
 | Where | Pattern |
 |---|---|
 | `merge_bridges.py:plan()` | read the board once, compute the whole plan in Python, then one batch of edits, then save. Its docstring says one pass is also *sufficient*: a row of four crossings has three gaps and marking all three at once collapses the row in one step. |
-| `straighten.py:main()` (lines 301-323) | build every replacement track first, add them all, then remove the old list last |
-| `table-display/scripts/place_board.py:510` | "Deletions last. Nothing may read the board after this point." |
+| `straighten.py:main()` (lines 245-264) | build every replacement track first, add them all, then remove the old list last |
+| `table-display/scripts/place_board.py:691` | "Deletions last. Nothing may read the board after this point." |
 | `route_board.py:prune_dangling()` | a budget of two enumerate-and-remove rounds, and a printed report rather than a third. It does raise, but for a different reason: if the unconnected count went up, pruning broke a connection and the board is not saved |
 | `zones.py --strip` | do not use the API at all — delete tracks, vias and zones as text |
 
@@ -227,7 +227,7 @@ reads `settings.m_MinClearance`. That is 0.15 here, 0.05 mm looser than the
 0.20 every pad on this board actually asks for.
 
 A router that assumes any one of them builds a clearance model that disagrees
-with DRC. `route_board.py:collect_pads()` (lines 353-360) records exactly that
+with DRC. `route_board.py:collect_pads()` (lines 482-489) records exactly that
 outcome: a track 0.375 mm from FID3, legal by the router's own halo model, and
 two violations on the real board. Read both values per pad:
 
@@ -318,7 +318,7 @@ after SetField(...)   : IsVisible() True
   that produced 199 overlap violations and unreadable artwork (commit
   `ef1083e`); the table display's own copy of the mistake put 63 part numbers on
   a 59 x 29 mm board and took its silk warnings from 46 to 398
-  (`table-display/scripts/place_board.py:385-390`). Hide the field in the same
+  (`table-display/scripts/place_board.py:516-532`). Hide the field in the same
   breath (`import_netlist.py:330-331`):
 
   ```python
@@ -328,7 +328,8 @@ after SetField(...)   : IsVisible() True
   ```
 
 - **`FOOTPRINT.Reference()` and `FOOTPRINT.GetFields()` do not segfault** on
-  this build, despite the comment at `table-display/scripts/place_board.py:450`
+  this build, despite the comment at
+  `table-display/scripts/place_board.py:581-583`
   saying they do. On a freshly loaded board `Reference()` returns a `PCB_FIELD`
   and `GetFields()` returns a `PCB_FIELDS` — 9 fields on the first footprint, 4
   to 9 across the board. The base station relies on the
@@ -421,7 +422,7 @@ than through the bindings, and both were forced, not chosen.
 
 - `place_board.py:write_graphics()` replaces every top-level graphic, because
   `board.Remove()` on a drawing is trap 2 and a re-runnable script cannot delete
-  what it drew last time (`place_board.py:330-333`).
+  what it drew last time (`place_board.py:412-415`).
 - `zones.py` writes both ground pours, and every zone it writes carries a `BS_`
   name so a re-run deletes exactly those and regenerates them. That is what
   keeps the board a pure function of the scripts.
@@ -451,7 +452,7 @@ In the GUI it is a flat "Failed to load board" with no line number. The trap is
 self-inflicting: any generator that round-trips a layer through `GetLayerName()`
 writes the name that breaks the file. Hard-code the file name —
 `table-display/scripts/place_board.py` keeps it in one constant,
-`DOC_LAYER = "Dwgs.User"`, and `place_board.py:384-386` says so at the call
+`DOC_LAYER = "Dwgs.User"`, and `place_board.py:482-484` says so at the call
 site.
 
 ### `(embedded_fonts …)` appears once per footprint, not once per board
@@ -471,7 +472,7 @@ insert at last  embedded_fonts (indent 1) -> LOADED 60 drawings
 
 `place_board.py:write_graphics()` takes `fonts[-1]`, which is correct.
 
-**Correction to the comment beside it.** That comment (lines 498-500) says
+**Correction to the comment beside it.** That comment (lines 569-571) says
 `(embedded_fonts …)` must remain the last element and that KiCad rejects the
 file if anything follows it. That does not reproduce on 10.0.3 — a `gr_line`
 appended *after* the top-level `(embedded_fonts no)` loads fine, 60 drawings.
@@ -492,8 +493,8 @@ Three files carry the claim, and they do not carry the same claim. `zones.py:3-9
 is the detailed one: `BOARD.Zones()` and `BOARD.GetArea()` return undowncast
 pointers with no `GetIsRuleArea`, `BOARD.Remove()` raises on them because
 `thisown` is missing, and `BOARD.RemoveNative()` succeeds but leaves the board
-referencing freed memory. `table-display/scripts/place_board.py:157-160` repeats
-the first and the third. `design.py:pour_islands()` says only "undowncast
+referencing freed memory. `table-display/scripts/place_board.py:254-257` repeats
+all three, in one sentence each. `design.py:pour_islands()` says only "undowncast
 pointers with no usable methods", and that one sentence is why it reads the pour
 out of the file as text.
 
@@ -509,7 +510,7 @@ Outline type: SHAPE_POLY_SET   NewOutline: True
 The last line answers a question nobody in this repository asked: `Outline()`
 and `NewOutline()` are what a zone generator would need, and they are there.
 
-Do not read `route_board.py:prune_dangling()` (line 1298) as further proof. It
+Do not read `route_board.py:prune_dangling()` (line 1757) as further proof. It
 does call `board.GetArea(i).GetNetname()`, but its own comment five lines above
 says `GetAreaCount()` is zero at that point in the pipeline, because `zones.py`
 has not run yet — so the loop body never executes on a normal run. The probe is
