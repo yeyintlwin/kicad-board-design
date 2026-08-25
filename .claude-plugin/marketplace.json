@@ -1,0 +1,30 @@
+{
+  "name": "kicad-board-design",
+  "id": "kicad-board-design",
+  "owner": {
+    "name": "Ye Yint Lwin"
+  },
+  "metadata": {
+    "description": "Design a two-layer KiCad PCB entirely from Python scripts",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "kicad-board-design",
+      "source": "./",
+      "description": "The pipeline, the rules, the shared library and two worked boards. Symbols, schematic, placement, copper and pours are all generated; the board on disk is a pure function of the scripts.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Ye Yint Lwin"
+      },
+      "keywords": [
+        "kicad",
+        "pcb",
+        "hardware",
+        "routing",
+        "electronics"
+      ],
+      "category": "workflow"
+    }
+  ]
+}

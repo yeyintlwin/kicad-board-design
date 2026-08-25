@@ -1,0 +1,15 @@
+# The board scripts do text surgery on these files with \n-anchored needles
+# (zones.py strip_blocks searches for "\n\t(" + tag). A CRLF checkout makes
+# every one of those searches miss, silently.
+*.kicad_pcb text eol=lf
+*.kicad_sch text eol=lf
+*.kicad_sym text eol=lf
+*.kicad_pro text eol=lf
+*.kicad_dru text eol=lf
+*.kicad_mod text eol=lf
+
+# A shell script checked out with CRLF fails on its first line with
+# "\r: command not found".
+*.sh text eol=lf
+
+*.py text eol=lf

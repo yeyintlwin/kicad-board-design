@@ -1,0 +1,19 @@
+{
+  "name": "kicad-board-design",
+  "description": "Design a two-layer KiCad PCB entirely from Python scripts - symbols, schematic, placement, routing, ground pours and verification, with no GUI step and no commercial autorouter",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ye Yint Lwin"
+  },
+  "homepage": "https://github.com/yeyintlwin/kicad-board-design",
+  "repository": "https://github.com/yeyintlwin/kicad-board-design",
+  "license": "MIT",
+  "keywords": [
+    "kicad",
+    "pcb",
+    "hardware",
+    "routing",
+    "electronics",
+    "autorouter"
+  ]
+}
