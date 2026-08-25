@@ -1,3 +1,7 @@
+# Every text file in this repo is LF, on every platform. The board scripts
+# require it (see below) and nothing here wants CRLF.
+* text=auto eol=lf
+
 # The board scripts do text surgery on these files with \n-anchored needles
 # (zones.py strip_blocks searches for "\n\t(" + tag). A CRLF checkout makes
 # every one of those searches miss, silently.
