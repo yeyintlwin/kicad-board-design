@@ -490,9 +490,11 @@ State these plainly rather than implying the set is complete.
   sources even disagree on the order — the spec has the preview page drawn
   before placement writes anything, while the pipeline table in `design.toml`
   lists `preview` after `place`, and no script settles it.
-- **Nothing checks the fabrication outputs**, because there are none — there is
-  no `export-fabrication.sh`, and the committed render was made by a command
-  nobody wrote down.
+- **The fabrication outputs are gated by DRC, not by a check of their own.**
+  `fab.py` runs `kicad-cli pcb drc` at error severity before it writes any of the
+  package and stops on a single error, so a package can only exist for a board
+  that passes — unless `--skip-drc` is passed. Nothing inspects the gerbers
+  themselves after they are written.
 - **`design.toml` is not read by any script.** Nothing imports `lib/config.py`;
   every constant the file lists is still duplicated in a module, and the file's
   own header says the opposite — "The scripts read this file; they do not carry

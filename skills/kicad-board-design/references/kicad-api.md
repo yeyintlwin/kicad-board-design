@@ -456,9 +456,10 @@ site.
 
 ### `(embedded_fonts …)` appears once per footprint, not once per board
 
-The current board has 61 footprints and 62 `(embedded_fonts …)` elements: 61
+The current board has 69 footprints and 70 `(embedded_fonts …)` elements: 69
 nested inside footprint bodies at two tabs of indent, and exactly one at board
-level at one tab, as the last element before the closing paren.
+level at one tab, as the last element before the closing paren. The ratio is the
+point, not the totals — one per footprint, plus one for the board.
 
 Inserting graphics at the **first** match writes them into the body of a
 footprint, and the failure is silent:
@@ -577,12 +578,13 @@ Every figure above came from a short script run as
     examples/base-station/base-station.kicad_pcb
 ```
 
-with nothing saved. The board changes as the project moves, and one of these
-numbers has already moved: the 797 is the routed board of 2026-08-12, 605 tracks
+with nothing saved. The board changes as the project moves, and some of these
+numbers have already moved: the 797 is the routed board of 2026-08-12, 605 tracks
 and 192 vias, which `examples/base-station/ROUTING-LOG.md` records being
 stripped the same day so the routing could be started again. Every trap that
-needs copper on the board has to be re-run against a routed one. The 61
-footprints and 62 `embedded_fonts` still hold, and none of the behaviours have
+needs copper on the board has to be re-run against a routed one. The footprint
+count has moved too — the board carries 69 footprints and 70 `embedded_fonts`
+today, where the probes read 61 and 62 — but none of the behaviours have
 drifted. Re-run the probes before trusting a number, and re-run them first of
 all on a different KiCad build, because most of what is written here is a
 property of 10.0.3 rather than of KiCad.

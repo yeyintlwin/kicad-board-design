@@ -84,11 +84,12 @@ most of them.
 
 ## Two things to know before trusting a number
 
-**The board file no longer carries the copper the documents measure.** A commit
-stripped all 605 track segments and 192 vias on purpose, to start the routing
-again in the search rather than in post-passes. The placement is untouched. The
-measurements in the references are history; the scripts that produced them are
-still the scripts.
+**The board carries a different route from the one the references measure.** An
+early routing run was stripped on purpose — all 605 track segments and 192 vias —
+to start again in the search rather than in post-passes, and the board was then
+re-routed. What is on disk today is 305 segments, 12 arcs, 95 vias and two poured
+ground planes. Larger figures quoted in the references belong to the run that was
+thrown away; the scripts that produced them are still the scripts.
 
 **`design.toml` is documentation, not configuration.** Its header says the
 scripts read it. They do not — no script imports the config loader, and every

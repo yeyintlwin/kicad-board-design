@@ -546,12 +546,17 @@ any track at all.
 
 ## What is not in the pipeline
 
-The pipeline ends at verify. Everything a fabricator actually receives is still
-manual.
+**The pipeline ends at `fab.py`, not at verify.** `fab.py` builds the whole
+JLCPCB package into `fabrication/` — the gerber zip with the drill file inside
+it, the BOM and the placement CSV, plus an `ORDER.md` carrying the three things
+the files cannot say. It runs DRC first at error severity and refuses to build a
+board that fails; warnings do not stop it, and `--skip-drc` bypasses the gate
+altogether. It is plain Python rather than KiCad's, because it only drives
+`kicad-cli` and rewrites two CSV headers.
 
-`export-fabrication.sh` does not exist. Both boards' plans name it as a file to
-create and list Gerbers, drill, BOM, CPL, renders, a bring-up README and a
-test-point checklist as still to write — so the gap is recorded, not forgotten.
+What is still manual is the order form itself: the through-hole surcharge, the
+DNP modules, and checking LED rotation against the fabricator's preview, all of
+which `ORDER.md` lists.
 
 No script renders the board to an image. The KiCad renders behind these
 measurements were made by hand, are not in this repository, and nothing here
