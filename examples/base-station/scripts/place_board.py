@@ -49,7 +49,7 @@ BOARD_PATH = os.path.join(PROJECT, "base-station.kicad_pcb")
 # The block machinery - declaring, placing, grouping and checking - is shared
 # with the table display and lives in hardware/lib. None of it knows about
 # either board, so a second copy would only be somewhere for the two to drift.
-LIB = os.path.join(os.path.dirname(os.path.dirname(HERE)), "lib")
+LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "lib")
 if LIB not in sys.path:
     sys.path.insert(0, LIB)
 

@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-LIB = os.path.join(os.path.dirname(os.path.dirname(HERE)), "lib")
+LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "lib")
 if LIB not in sys.path:
     sys.path.insert(0, LIB)
 

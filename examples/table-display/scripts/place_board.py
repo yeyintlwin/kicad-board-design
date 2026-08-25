@@ -24,7 +24,7 @@ LOCAL_PRETTY = os.path.join(PROJECT, "table-display.pretty")
 # with the base station and lives in hardware/lib. None of it knows about either
 # board, so keeping a second copy here would only be somewhere for the two to
 # drift apart.
-LIB = os.path.join(os.path.dirname(PROJECT), "lib")
+LIB = os.path.join(os.path.dirname(os.path.dirname(PROJECT)), "lib")
 if LIB not in sys.path:
     sys.path.insert(0, LIB)
 
