@@ -244,7 +244,7 @@ copper. **If you take the pours off, put them back before you prune.**
 |---|---|
 | `place_board.py` | `SetPosition` and `SetOrientationDegrees` on every footprint in `BLOCKS`, every M3 hole and every fiducial — and it does **not** delete tracks. The pads move out from under copper that stays exactly where it was, and connections break silently. It also leaves another set of duplicate groups each run: the base station's copy never calls `layout.strip_groups`, and its board already carries `5V BUCK` and `INDICATORS + SETUP` twice. Use `place_parts.py`. |
 | `route_board.py` | `require_clean_board()` aborts on any track, and its message tells you to run `zones.py --strip` — which costs the whole hand-tuned board. |
-| `zones.py --strip` | The start-again button. Legitimate only before a full `route_board.py` run. |
+| `zones.py --strip` | The start-again button. Legitimate only before a full `route_board.py` run — see *Starting a new board*, step 14. |
 | `import_netlist.py --restage` | Forces every footprint back to staging, not only the new ones. It once moved the barrel jack and all three module sockets, every one of them routed. |
 | `stitch.py` | Not idempotent, and measured: the board carries 72 ground vias at 18 lattice centres, and `stitch.py --dry-run` on that same board reports 22 clusters and 88 vias. All 72 of the vias already there sit on points it would ask for again, because a cell owned by the net asking for it reads as free — so a re-run duplicates every one of them and adds four more clusters. |
 | `straighten.py` | Not forbidden, but its only flag is `--dry-run` and nothing confines it to a block: it walks every non-GND net, then deletes every non-GND track on the board and re-lays the lot from its own list. Run it deliberately and board-wide, or not at all. |
@@ -261,6 +261,76 @@ back by hand in pcbnew, or accept a full strip and re-route.
 The normal per-block flow does not destroy them. `route_group.py` builds its rip
 list from `links()`, which drops GND, so the lattice is never in the rip. **Do
 not add GND to a rip by hand.**
+
+## Starting a new board
+
+An installed plugin puts `lib/` and `examples/` at the plugin root, two levels
+above this file. A new board starts by copying an example's `scripts/` folder.
+
+**Depth matters.** Four scripts find `lib/` by applying `os.path.dirname()` three
+times to their own `scripts/` folder — `place_board.py:52`,
+`preview_layout.py:23`, `stitch.py:40`, `straighten.py:38`. So a new board goes
+at `examples/<board>/scripts/`, or any folder at the same depth. A board made at
+the repo root will not find `lib/`.
+
+Three things to know before starting, because none of them is optional and none
+is quick:
+
+1. **There is no `BOARD_NAME` constant.** Eleven files spell the board's name out
+   as a literal string. The directory is discovered; the filename is not. A new
+   board is a search-and-replace across the copied `scripts/` folder.
+2. **The first step is manual and cannot be automated.** No script creates a
+   `.kicad_pro` or a `.kicad_pcb` — `place_board.py`, `import_netlist.py` and
+   `zones.py` all call `LoadBoard` on a file they assume exists. Make the project
+   in the KiCad GUI first. The schematic is the exception: `make_schematic.py`
+   writes the whole `.kicad_sch` from nothing, reading only the stock symbol
+   libraries.
+3. **The net table is the work.** In `make_schematic.py` the parts list is
+   `BLOCKS` (line 228) and the net table is `NETS` (line 337) — together about
+   240 lines for the example board, inside roughly 370 lines of declared tables.
+   Everything downstream derives from them.
+
+### The order
+
+| | Do this |
+|---|---|
+| 1 | Make `<board>.kicad_pro` and `.kicad_pcb` in the GUI, plus the `<board>.pretty` folder. `make_schematic.py` will write the `.kicad_sch` at step 7. |
+| 2 | Write `fp-lib-table` and `sym-lib-table` by hand: a `(version 7)` line and one `(lib …)` line each, copied from an example. Pick your own library nickname and point the uris at `${KIPRJMOD}/<board>.pretty` and `${KIPRJMOD}/<board>.kicad_sym`. |
+| 3 | Set the netclasses and DRC minimums in `<board>.kicad_pro` to what the router assumes: clearance 0.20, signal 0.25, power 0.50, via 0.60/0.30, copper-to-edge 0.50. In `route_board.py` those are `CLEARANCE` line 78, `WIDTH_SIGNAL` 97, `WIDTH_POWER` 99, `VIA_DIAMETER`/`VIA_DRILL` 111-112 and `EDGE_CLEARANCE` 65. Disagree here and the router lays copper DRC then rejects — twenty minutes later. |
+| 4 | Copy `examples/base-station/scripts/` to `examples/<board>/scripts/`, and `design.toml` beside it, in the board folder. Replace the literal `base-station` with your board name across the whole folder, and the library nickname `BaseStation` with yours. |
+| 5 | Generate a fresh `SHEET_UUID` (`make_schematic.py:52`) and change the `tag_uuid` seed (`place_board.py:387`, which hashes `"base-station/" + …`), so your board does not share identifiers with the example. |
+| 6 | Decide about `make_libraries.py`. It draws a XIAO socket, a W5500 socket and a barrel jack footprint, and symbols for those plus an LDO and a buck regulator. Different modules mean rewriting its `PINS` (line 91), `VARIANTS` (line 113) and the geometry constants above them — or deleting it and using stock footprints. |
+| 7 | Write the parts list and the net table in `make_schematic.py`. Run it, then run `check_netlist.py`, which exports the netlist with `kicad-cli` and compares it against `NETS` in both directions — every pin KiCad resolved is the pin the table asked for, and no pin acquired a net it was never given. It is the only thing that catches a rotation sign flipping both pins of a two-terminal part. |
+| 8 | Move the staging area in `import_netlist.py` (`STAGE_X0`/`STAGE_Y0`, lines 50–51) below **your** outline, and rewrite `STAGING_GROUPS` (line 61). An inherited table lists parts that are no longer in the netlist and skips them without a word, and any reference you forget lands in a trailing group called `7 UNGROUPED - ADD TO STAGING_GROUPS` — visible on the board, but it does not stop the run. Run `--dry-run`, then for real. This is what puts footprints on the board. |
+| 9 | Set the board frame in `place_board.py` (`LEFT`/`TOP` line 59, `RIGHT`/`BOTTOM` line 60) **before** writing `BLOCKS`, because `check_layout()` measures every block against that frame, the `SIDE_MARGIN` (line 80) and the M3 keep-outs. |
+| 10 | Write `BLOCKS` (line 105), then `EDGE_PARTS` (line 306). `EDGE_PARTS` is worth the effort: it is the only check that catches a connector placed inside the board, which passes every DRC and is still useless. It has already caught one — a jack placed from a guessed pad-to-face distance, 3.4 mm in. |
+| 11 | Update `preview_layout.py` and **run it before `place_board.py`**. It draws the layout to scale as a web page without touching the board. Arguing about placement here costs one line; arguing after a KiCad render costs a re-route. |
+| 12 | Run `place_board.py`. It refuses to save on an overlapping block, a block off the frame or inside the margin, an overlapping courtyard, or a connector that misses its edge — so a clean run is real evidence. |
+| 13 | Set the routing tables in `route_board.py`: `POWER_NETS` (line 298), `PRIORITY` (line 304), `MANUAL_ROUTES` (line 1522). The priority is not cosmetic — routing `V_PROT` into the regulator's VIN pin first walled in the switch pin next door and the inductor could not be reached at all, which is why the switching loop is at the top of the list. |
+| 14 | `zones.py --strip`, then `route_board.py`. Budget twenty minutes, and do not iterate on a constant here — try it with `route_group.py --dry-run --set` instead. |
+| 15 | `merge_bridges.py`, then `zones.py`, then `verify.sh`. |
+| 16 | `fab.py`, once the board passes. |
+
+**Step 14 is the one place `zones.py --strip` is right.** *Changing a finished
+board* above forbids it, and that is not a contradiction: the strip is for a
+board with nothing on it worth keeping. Once the copper is drawn and tuned, the
+same command throws the work away.
+
+Two traps worth knowing before you copy anything:
+
+- **The two examples do not name the board frame the same way.** `base-station`
+  uses `LEFT`/`TOP`/`RIGHT`/`BOTTOM` (`place_board.py:59-60`); `table-display`
+  uses `BOARD_L`/`BOARD_T`/`BOARD_R`/`BOARD_B` (`place_board.py:36-37`). Copying
+  snippets from both will not line up.
+- **Inherited constants go stale quietly.** The base station's own staging area
+  is the example: `STAGE_Y0 = 133.0` with an outline running from y 80 to 172, so
+  the staging rows now sit *inside* the board. It has not bitten because nothing
+  new has been staged since the board grew. Yours will not be so lucky.
+
+Two files need a look on any machine that is not the original author's:
+`make_schematic.py` finds the stock symbol libraries through `LOCALAPPDATA` and
+takes a `KICAD_SYMBOLS` override (line 45); `verify.sh` takes a `KICAD_CLI`
+override (line 9).
 
 ## Read this first if you are about to write pcbnew code
 
@@ -284,14 +354,14 @@ raising.
 
 | File | Open it when |
 |---|---|
-| `references/pipeline.md` | Running the thing. Stage by stage, what each owns, what a change forces you to re-run, and where the pipeline table is behind the code. |
+| `references/pipeline.md` | Running the thing. Stage by stage, what each owns, the side tools, the sequence for changing a board that is already routed, what a change forces you to re-run, and where the pipeline table is behind the code. |
 | `references/design-rules.md` | Choosing a number, or wondering why a rule is what it is. Grid, clearances, layer policy, ground, routing order, corners, stubs, placement. |
 | `references/checks.md` | Adding a check, or deciding whether one should stop the run. Fifteen checks, what each caught, and which seven refuse to write the board. |
 | `references/kicad-api.md` | Before writing any `pcbnew` code. Organised by what you are trying to do. |
 | `references/pcbnew-python-traps.md` | A trap has already bitten and you want the raw probe transcript for it. |
 | `references/case-studies.md` | You are about to do something that seems obviously right. Fifty-seven beliefs that were wrong, each with what it cost. |
 
-## One caveat carried from the source project
+## design.toml is documentation, not configuration
 
 `design.toml` declares every tunable and the pipeline graph, and its header says
 the scripts read it. **They do not** — every number still lives as a module
