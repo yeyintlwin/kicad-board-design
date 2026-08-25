@@ -1,0 +1,261 @@
+#  BASE STATION, REVISION B - every number worth changing, in one file
+#
+#  Nothing here is code. Change a value, run what the [pipeline] section says
+#  the change invalidates, and nothing else. The scripts read this file; they do
+#  not carry their own copies of these numbers any more.
+#
+#  Read it with:  <KiCad>/bin/python.exe ../lib/config.py design.toml
+
+[board]
+# The outline, in millimetres, on the same page coordinates the schematic uses.
+# Width stays at 100: every low-cost fabricator prices a two-layer prototype in
+# a 100 x 100 mm bracket, so growing sideways costs money and growing downward
+# does not.
+left = 100.0
+top = 80.0
+right = 200.0
+bottom = 172.0
+corner_radius = 3.0
+
+# No block starts within this of the left or right edge. That strip belongs to
+# the mounting hardware: an M3 screw head is about 6 mm across and its holes are
+# 4 mm in. Top and bottom have no margin - the connector row has to touch the
+# top edge and the antennas have to reach the bottom.
+side_margin = 9.0
+
+[rules]
+# The fabricator's floor, and what the netclasses agree on.
+clearance = 0.20
+signal_width = 0.25
+power_width = 0.50
+edge_clearance = 0.50
+via_diameter = 0.60
+via_drill = 0.30
+# Smallest gap a fabricator holds between two solder mask openings before the
+# dam between them peels. Used to size the keep-out around a pad that opens its
+# mask wider than its copper, which a fiducial does.
+mask_bridge = 0.25
+
+[routing]
+# 0.10 mm. Revision A needed 0.05 for a USB-C receptacle's 0.5 mm-pitch tails.
+# Revision B has no USB-C; its tightest pitch is a SOT-23 at 0.95 mm. The grid
+# is quadratic in search cost - 0.05 over this board is 3.7 million cells per
+# layer and did not finish in ten minutes; 0.10 is 922 thousand.
+grid = 0.10
+
+# THE BOTTOM LAYER IS GROUND. A step costs this much on each layer, so bottom
+# travel at ten times top travel means a crossing has to earn its place.
+step_cost_top = 10
+step_cost_bottom = 100
+
+# ONE BRIDGE OVER PARALLEL RIVERS. Getting past four tracks side by side should
+# be one dive, one run underneath, one surface. The arithmetic: four obstacles
+# spread over 8 mm, each needing 1.8 mm of bottom to clear, cost 7,200 + 8v as
+# four bridges against 8,000 + 2v as one - so the single bridge only wins when a
+# via costs more than 133. At 25 the search took the four-bridge answer every
+# time and SETUP_N came back with eight vias.
+#
+# CHANGING THIS COSTS A FULL RE-ROUTE. merge_bridges does the same job in a
+# second on the finished board; try that first.
+via_cost = 25
+
+# Longest bottom run the layer policy tolerates, and the shortest that is
+# physically possible - two 0.6 mm vias need room between their barrels, and
+# without a floor the search will dive and surface one grid cell apart.
+max_bottom_run = 6.0
+min_bottom_run = 0.85
+
+# WHAT A CORNER COSTS, in the same units as a step. Nothing, before this - so a
+# path with twenty turns tied with a path with two and the search took whichever
+# it found first. 50 is half a millimetre of top-layer travel. It came down from
+# 300, which bought three-millimetre detours to dodge a single bend.
+turn_cost = 50
+
+# WHAT A 45 DEGREE MILLIMETRE COSTS, against a straight one.
+#
+# Below root two a diagonal is free per millimetre and one long diagonal is the
+# cheapest path between two pads offset in both axes - which is where the
+# sweeping cuts came from. Above root two the straight pair is cheaper, so the
+# search lays axis-aligned runs and a diagonal appears only at a corner, where
+# one is compulsory. The cut then comes out short, which is the shape a coil has.
+diagonal_penalty = 1.7
+
+# The shortest 45 degree cut that reads as a decision rather than a grid
+# artefact. There is no maximum: the complaint that cuts were too long is a price
+# problem, and diagonal_penalty is the price. max_diagonal is reported by
+# preview_routes.py and enforced by nothing.
+min_diagonal = 1.0
+max_diagonal = 5.0
+
+# How far a track runs square out of a pad before it may bend. Stamped around
+# every pad, but applying only to THAT PAD'S OWN NET - the rule is about the
+# track that meets the leg, not about a track passing a millimetre away. Applied
+# to everyone it sterilised whole corridors: V_PROT ran down a completely free
+# lane unable to turn anywhere along it, and bought two corners with four vias.
+# Only the pad body itself, plus one grid step, is off limits to every net.
+pad_escape = 0.5
+
+# THE LAYER POLICY IS A PRICE, NOT A PASS. false means one search in which a
+# bottom cell costs ten times a top one; true means searching the top layer
+# alone first and falling back. The fallback accepts a top-only path at any
+# length, because the alternative is never priced - it returned 50.07 mm of
+# copper to avoid a crossing on a 14.89 mm connection.
+top_first = false
+
+# How many cells the search may look at before it gives up. Raised twice, both
+# times because it was reporting "no path" for connections that have one: at
+# 400k it lost two, at 3M it lost +5V across the 5V buck entirely. Raising it to
+# 20M made that block FASTER - 12m55 to 1m46 - because the old budget was spent
+# in full on a question it then failed to answer, four times over.
+#
+# A budget that is too small does not save time. It lies, and it lies in the
+# direction of blaming the placement.
+search_budget = 20000000
+
+# Corners are two 45 degree bends. This is how much of each leg the bend eats.
+# Left over from the retired mitre pass; the search draws real diagonals now.
+mitre = 0.4
+
+[stitching]
+# Lattice pitch for tying the two ground pours together. At 2.4 GHz a wavelength
+# in FR4 is about 60 mm, so this is roughly a tenth of one. Points that do not
+# fit are skipped, which thins the lattice under the parts and fills it in over
+# open copper - where it is wanted.
+lattice_pitch = 7.0
+# One via beside each signal via, so a signal changing layer has a way for its
+# return current to follow.
+return_via_radius = 0.95
+# Centre to centre between any two stitching vias.
+min_via_spacing = 1.0
+# How far the flood will follow a pad's own piece of pour looking for somewhere
+# to put its tie via, in millimetres.
+tie_search = 8.0
+
+[shape]
+# merge_bridges: the longest top-layer hop worth swallowing to join two
+# crossings into one. Above this the two are genuinely separate and the ground
+# between them is worth keeping. 4, 6, 8 and 10 all give the same answer on this
+# board; 14 buys four vias for 22 mm of extra slot, which is not a trade worth
+# making.
+merge_gap = 6.0
+# No piece of track shorter than this in the middle of a run.
+min_segment = 1.0
+
+[order]
+# Nets are routed in this order inside each pass. Power groups first, and inside
+# them the switching loop before anything else: it is the shortest copper on the
+# board and the only copper whose length changes how a part behaves. Routing
+# V_PROT into the regulator's VIN pin first walled in the switch pin next door
+# and the inductor could not be reached at all.
+priority = [
+    "SW_NODE", "BOOT", "FB",
+    "V_IN", "V_FUSED", "Q1_GATE", "V_PROT",
+    "+5V", "+3V3", "GW_5V", "RADIO_5V", "GW_3V3",
+    "GW_TX_MCU", "GW_TX", "GW_RX_MCU", "GW_RX",
+    "ETH_SCK", "ETH_MOSI", "ETH_MISO", "ETH_CS", "ETH_INT", "ETH_RST",
+    # The LED cathodes before the anodes: a cathode runs 44 mm back to the
+    # gateway that sinks it and an anode is a 3 mm drop inside its own block.
+    "WIFI_LED_K", "RADIO_LED_K", "SETUP_N",
+    "PWR_LED_A", "WIFI_LED_A", "RADIO_LED_A",
+]
+
+# Everything carrying supply current gets power_width. SW_NODE is here because
+# it carries the whole inductor current, not because it is a rail.
+power_nets = [
+    "V_IN", "V_FUSED", "V_PROT", "SW_NODE", "+5V", "+3V3",
+    "GW_5V", "RADIO_5V", "GW_3V3",
+]
+
+# Poured, stitched, and never routed as tracks.
+ground_net = "GND"
+
+#  --------------------------------------------------------------------------
+#  THE PIPELINE, AND WHAT EACH CHANGE COSTS
+#
+#  Stages run in this order. Each one reads the board the one before it saved,
+#  so any stage can be re-run on its own without repeating the ones in front of
+#  it. `invalidates` is the list of stages that have to run again after a change
+#  to that stage's settings - and nothing else does.
+#
+#  The point of the table is that changing a stitching pitch should not cost a
+#  twenty minute re-route. Look up what you touched; run only what it says.
+
+[[pipeline]]
+name = "libraries"
+run = "make_libraries.py"
+seconds = 2
+settings = []
+invalidates = ["schematic", "netlist", "place"]
+note = "Symbols and footprints this project draws itself."
+
+[[pipeline]]
+name = "schematic"
+run = "make_schematic.py"
+seconds = 5
+settings = []
+invalidates = ["netlist", "place", "route"]
+note = "Generated from a net table; check_netlist.py proves it matches."
+
+[[pipeline]]
+name = "netlist"
+run = "import_netlist.py"
+seconds = 20
+settings = []
+invalidates = ["place", "route"]
+note = "Pushes the schematic onto the board. Reloads project footprints every run."
+
+[[pipeline]]
+name = "place"
+run = "place_board.py"
+seconds = 10
+settings = ["board", "board.side_margin"]
+invalidates = ["route"]
+note = "Blocks, positions, outline, silkscreen. Refuses to save on an overlap or a connector that misses its edge."
+
+[[pipeline]]
+name = "preview"
+run = "preview_layout.py"
+seconds = 3
+settings = ["board"]
+invalidates = []
+note = "The layout as a web page, before pcbnew is asked to save anything."
+
+[[pipeline]]
+name = "route"
+run = "zones.py --strip && route_board.py"
+seconds = 1200
+settings = ["routing", "rules", "order"]
+invalidates = ["shape", "stitch", "pour"]
+note = "THE EXPENSIVE ONE. Twenty minutes. Do not iterate on a constant here."
+
+[[pipeline]]
+name = "shape"
+run = "merge_bridges.py"
+seconds = 1
+settings = ["shape"]
+invalidates = ["pour"]
+note = "Joins crossings that should have been one bridge. Reads once, edits once, saves."
+
+[[pipeline]]
+name = "stitch"
+run = "route_board.py (inside)"
+seconds = 0
+settings = ["stitching"]
+invalidates = ["pour"]
+note = "STILL INSIDE THE ROUTER, so changing a stitching number costs a full re-route. Splitting it out is the next job."
+
+[[pipeline]]
+name = "pour"
+run = "zones.py"
+seconds = 3
+settings = []
+invalidates = ["verify"]
+note = "Writes the two ground pours. verify.sh fills them."
+
+[[pipeline]]
+name = "verify"
+run = "verify.sh"
+seconds = 60
+settings = []
+invalidates = []
+note = "ERC, DRC with schematic parity, zone refill. The authority on whether the copper is legal."

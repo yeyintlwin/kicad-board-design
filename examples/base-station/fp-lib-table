@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "BaseStation")(type "KiCad")(uri "${KIPRJMOD}/base-station.pretty")(options "")(descr "Base station project footprints"))
+)

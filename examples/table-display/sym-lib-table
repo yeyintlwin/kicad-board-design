@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "TableDisplay")(type "KiCad")(uri "${KIPRJMOD}/table-display.kicad_sym")(options "")(descr "Table display project symbols"))
+)

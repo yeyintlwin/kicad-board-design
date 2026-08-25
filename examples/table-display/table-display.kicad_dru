@@ -1,0 +1,15 @@
+(version 1)
+
+# The EPD_HV net class asks for 0.25 mm clearance so the SSD1680 pump rails
+# (VGH, VGL, VSH1, VSH2, VSL, VCOM, VPP, BOOST_SW, CPUMP_NEG) stay well away from
+# unrelated copper. The 24-way 0.5 mm ZIF is the one place that cannot obey it: its
+# lands are 0.30 mm wide on a 0.50 mm pitch, so neighbours sit 0.20 mm apart, and the
+# panel brings VSH2, VGH, VSL, VGL and VCOM out on adjacent pins. That gap is set by
+# the connector and the panel, not by anything routing can change.
+#
+# This exception is confined to copper belonging to J1 itself. Everywhere else the
+# 0.25 mm figure still holds, including the tracks leaving these same pads.
+
+(rule "ZIF land pitch is fixed by the connector"
+	(constraint clearance (min 0.19mm))
+	(condition "A.memberOfFootprint('J1') && B.memberOfFootprint('J1')"))
