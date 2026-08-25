@@ -54,7 +54,7 @@ KICAD_CLI="$LOCALAPPDATA/Programs/KiCad/10.0/bin/kicad-cli.exe"
 
 | Needs KiCad's Python | Runs on any Python 3.11+ |
 |---|---|
-| `import_netlist.py`, `place_board.py`, `preview_layout.py`, `route_board.py`, `straighten.py`, `merge_bridges.py`, `zones.py` | `make_libraries.py`, `make_schematic.py`, `check_netlist.py` |
+| `import_netlist.py`, `place_board.py`, `preview_layout.py`, `route_board.py`, `route_between.py`, `straighten.py`, `merge_bridges.py`, `zones.py`, and all eleven side tools | `make_libraries.py`, `make_schematic.py`, `check_netlist.py`, `fab.py` |
 
 `zones.py` does not import `pcbnew` itself — it edits the board as text — but it
 imports `place_board` for the board frame, and that pulls `pcbnew` in. Run it
@@ -125,13 +125,19 @@ without opening a Python file.
 | — | *(trial)* | `route_group.py "<block>" --dry-run --set N=V` | nothing — the same route, reported and thrown away | 200 |
 | — | *(look)* | `preview_routes.py "<block>"` | `build/routes-<block>.html` — never the board | 2 |
 | 6b | route all | `zones.py --strip && route_board.py` | tracks, vias, stitching, the whole board at once | **1200** |
+| 6c | between | `route_between.py` | whatever is still in two pieces, once every block is finished inside itself | ? |
 | 7 | shape | `merge_bridges.py` | via pairs deleted, hops moved down | 1 |
 | 8 | stitch | *inside `route_board.py`* | ground vias | 0 |
 | 9 | pour | `zones.py` | two unfilled GND zones | 3 |
 | 10 | verify | `verify.sh` | `fabrication/reports/erc.txt`, `fabrication/reports/drc.txt`, **and the board** | 60 |
+| 11 | package | `fab.py` | the JLCPCB order package in `fabrication/`: gerbers, drill, BOM and placement file | ? |
 
-Total from scratch is 1,304 s, about 22 minutes, of which routing is 1,200 —
-ninety-two per cent.
+**The 1,304 s total covers the ten stages `design.toml` declares** — libraries,
+schematic, netlist, place, preview, route, shape, stitch, pour, verify — and of
+that, routing is 1,200, or ninety-two per cent. About 22 minutes. Six rows sit
+outside that total: the per-block `6 route`, its trial and its look — which are a
+different way of spending the same 1,200 — and the gate, `6c` between and
+`11` package, which carry a `?` because no measurement of them exists anywhere.
 
 **Treat those numbers as budgets, not measurements.** Only two are corroborated
 anywhere outside `design.toml`. The router's twenty minutes appears in
@@ -141,7 +147,9 @@ second is a rounded-up version of a measured 0.6 seconds. The other eight
 figures exist in that one file and nowhere else. The gate's cost is not written
 down anywhere at all, which is why the table says `?` rather than guessing: it
 is one `kicad-cli` netlist export plus a dictionary comparison, so it is short,
-but nothing in the repository says how short.
+but nothing in the repository says how short. `route_between.py` and `fab.py` are
+in the same position, and both are new to this table: neither has ever been
+timed, and `fab.py` is bounded below by the DRC run it does first.
 
 ### What each stage actually does
 
@@ -340,6 +348,61 @@ non-zero on that report and the script stops before printing its own
 state in words — "DRC unchanged at one silkscreen warning, one pour fragment and
 the seven board-only footprints" — which is the honest reading: three of the four
 rows are accepted, and the pour fragment is real work left to do.
+
+---
+
+## Side tools
+
+Eleven scripts in `examples/base-station/scripts/` are not stages. None of them
+appears in `design.toml`, none has a budget, and none belongs in a from-nothing
+run. Each exists because one particular thing goes wrong often enough to deserve
+a command.
+
+| Tool | What it owns | Reads | Writes the board |
+|---|---|---|---|
+| `rip.py` | named nets taken off the board; `--box l,t,r,b` confines it to one block's rectangle | the board | yes, and it has **no `--dry-run`** |
+| `connect.py` | one connection between two named pads, and stop; `--list` ranks what is left in a block | the board, `route_board`'s search and grid | yes |
+| `draw_bus.py` | copper along waypoints you chose yourself, every cell checked before it lands | a bus file, the board | yes |
+| `widen.py` | the supply tracks, at all the width the board still has room for | the board | yes |
+| `prune.py` | copper whose end connects to nothing, deleted | the board, KiCad's connectivity engine | yes |
+| `place_parts.py` | a named handful of footprints moved, and nothing else | its own `PLACE` table, the board | yes |
+| `models3d.py` | the 3D bodies the footprints' libraries carry, onto a board already built | the footprint libraries, then the board | yes |
+| `stitch.py` | a ground via lattice, on a board that has none yet | the board | yes |
+| `map_layer.py` | one layer printed as a picture, one character per `--step` millimetres | the board | no |
+| `replicate_block.py` | a repeated block's copper copied onto its twin | the board | yes |
+| `compare_blocks.py` | two blocks reported as IDENTICAL, or every segment that differs | the board | no |
+
+Every one of them takes `--dry-run` except `rip.py`, `map_layer.py` and
+`compare_blocks.py`. The last two need none — they write nothing at all. `rip.py`
+needs one and does not have it: it loads the board, removes what matches, and
+saves in the same run.
+
+Two of these carry a hazard worth naming here rather than in a footnote:
+
+**`rip.py` without `--box` rips the net off the whole board.** The flag is
+optional in the argument parser (`box = None`, and `inside()` returns `True` for
+every item when it is `None`), and it should not be. A power net does not belong
+to a block: `+3V3` has pads in ETHERNET and pads in 3V3 LDO. `route_group.py`
+always passes one, computed from `place_board.BLOCKS` — copy that habit. Inside a
+box, only track with **both** ends in the rectangle is removed, which is the
+copper the block owns, and which is also why a change can leave a stub outside it
+that only `prune.py` finds.
+
+**`connect.py --rip` takes no box and ignores `--dry-run`.** Its removal branch
+saves the board unconditionally before either flag is consulted. It is a
+by-hand-routing convenience — "take that net off again, I have changed my mind" —
+and not a tool to point at a board you want to keep.
+
+`draw_bus.py` is the one whose reason for existing is not obvious. A\* is the
+right tool for a crowded block, where the detours are real. It is the wrong tool
+for an empty layer: with nothing to route around, thousands of part-paths cost
+the same and the search floods instead of going anywhere. Six SPI signals asked
+to cross an empty `B.Cu` spent twenty million cells and five gigabytes and drew
+nothing. So the answer is supplied instead of searched for — a list of nets and
+the points each track passes through — and every cell is checked against the
+router's own occupancy grid before anything lands. The whole bus is refused if
+one cell is not free, which is what makes drawing by hand practical: a wrong
+waypoint costs two seconds.
 
 ---
 
@@ -737,13 +800,16 @@ any track at all.
 
 ## What is not in the pipeline
 
-**The pipeline ends at `fab.py`, not at verify.** `fab.py` builds the whole
-JLCPCB package into `fabrication/` — the gerber zip with the drill file inside
-it, the BOM and the placement CSV, plus an `ORDER.md` carrying the three things
-the files cannot say. It runs DRC first at error severity and refuses to build a
-board that fails; warnings do not stop it, and `--skip-drc` bypasses the gate
-altogether. It is plain Python rather than KiCad's, because it only drives
-`kicad-cli` and rewrites two CSV headers.
+**The run ends at `fab.py`, not at verify** — which is why it is now stage 11 in
+the table above, even though `design.toml` does not declare it and nothing has
+ever timed it. `fab.py` builds the whole JLCPCB package into `fabrication/` — the
+gerber zip with the drill file inside it, the BOM and the placement CSV, plus an
+`ORDER.md` carrying the three things the files cannot say. It runs DRC first at
+error severity and refuses to build a board that fails; warnings do not stop it,
+and `--skip-drc` bypasses the gate altogether. It is plain Python rather than
+KiCad's, because it only drives `kicad-cli` and rewrites two CSV headers. Like
+`make_libraries.py`, `make_schematic.py` and `check_netlist.py`, it runs on any
+Python 3.11+.
 
 What is still manual is the order form itself: the through-hole surcharge, the
 DNP modules, and checking LED rotation against the fabricator's preview, all of

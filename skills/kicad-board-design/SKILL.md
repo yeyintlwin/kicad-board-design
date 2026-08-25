@@ -43,19 +43,24 @@ entry.
 | — | twin | `replicate_block.py "<master>" "<twin>"` — copy a repeated block's copper onto its twin | 2 |
 | — | check | `compare_blocks.py "<a>" "<b>"` — reports IDENTICAL, or every segment that differs | 1 |
 | 6b | route all | `zones.py --strip && route_board.py` — the whole board in one pass | **1200** |
+| 6c | between | `route_between.py` — whatever is still in two pieces, once every block is finished inside itself | ? |
 | 7 | shape | `merge_bridges.py` — crossings that should have been one bridge | 1 |
 | — | straighten | `straighten.py` — saw teeth out of the finished copper | ? |
 | 8 | stitch | inside `route_board.py` — ground vias | 0 |
 | 9 | pour | `zones.py` — the two ground pours, written unfilled | 3 |
 | 10 | verify | `verify.sh` — ERC, then DRC with schematic parity; **it refills zones and saves the board** | 60 |
+| 11 | package | `fab.py` — the JLCPCB order package: gerbers, drill, BOM and placement file | ? |
 
-Two rows carry a `?` because nothing in the source project measures them. The
-timings that do carry a number are budgets from a settings file, not
-measurements; only the router's twenty minutes is corroborated anywhere else.
-Merge before straighten — that is the order the board was built in, and merging
-changes what there is to straighten.
+Four rows carry a `?` because nothing measures them: the netlist gate,
+`straighten.py`, `route_between.py` and `fab.py`. Every number that is there is a
+budget rather than a measurement — ten of them come from `design.toml`, and only
+the router's twenty minutes is corroborated anywhere else. Merge before
+straighten — that is the order the board was built in, and merging changes what
+there is to straighten.
 
-Routing is ninety-two per cent of the run, so three habits follow:
+Those ten declared stages add up to 1,304 s, of which the whole-board route is
+1,200 — ninety-two per cent. The per-block rows and the four `?` rows sit outside
+that total. Three habits follow:
 
 > **Never judge a constant by re-running the route.** Move the job to a cheap
 > stage that reads the finished board, make the expensive stage smaller, and
@@ -89,6 +94,47 @@ Routing is ninety-two per cent of the run, so three habits follow:
   happened to explore outside the block. `compare_blocks.py` reports it;
   `replicate_block.py` copies one onto the other rather than re-shaping every net
   on the board to make the router translation-invariant.
+
+## Side tools
+
+Not stages. Each is reached for when one particular thing is wrong, so none has a
+number or a budget. Every one that writes the board says so below, and every one
+takes `--dry-run` except `rip.py`, which has no such flag and writes the moment
+it finds something.
+
+Three more belong here and are already in the table above, as `—` rows.
+`map_layer.py` and `compare_blocks.py` only look; `replicate_block.py` writes the
+board, and takes `--dry-run`.
+
+| Tool | What it owns | Writes the board |
+|---|---|---|
+| `rip.py` | named nets taken off the board; `--box l,t,r,b` confines it to one block's rectangle | yes, with **no `--dry-run`** |
+| `connect.py` | one connection between two named pads, and stop; `--list` ranks what is left | yes |
+| `draw_bus.py` | copper along waypoints you chose yourself, every cell checked before it lands | yes |
+| `widen.py` | the supply tracks, at all the width the board still has room for | yes |
+| `prune.py` | copper whose end connects to nothing, deleted | yes |
+| `place_parts.py` | a named handful of footprints moved, and nothing else | yes |
+| `models3d.py` | the 3D bodies the footprints' libraries carry, onto a board already built | yes |
+| `stitch.py` | a ground via lattice, on a board that has none yet | yes |
+
+Three of these deserve a sentence more:
+
+- **Give `rip.py` a `--box` every time.** The flag is optional and should not be:
+  with no box it removes the named net everywhere. A power net is not owned by a
+  block — `+3V3` has pads in ETHERNET and in 3V3 LDO — so ripping it by name to
+  redraw one of them silently deletes the other's finished copper. Inside a box
+  it only removes track with *both* ends in the rectangle, which is why a change
+  can leave a stub that only `prune.py` will find.
+- **`connect.py --rip` takes no box at all**, and its removal path does not check
+  `--dry-run` before saving. It is for a net you are drawing by hand and have
+  changed your mind about, not for a board you want to keep.
+- **`stitch.py` is not idempotent.** Run it only on a board with no lattice. See
+  *Changing a finished board*.
+
+`draw_bus.py` exists for the case where A\* is the wrong tool: look at the layer
+with `map_layer.py`, see that it is empty, and write the waypoints down. It is
+all-or-nothing — every cell is checked against the router's own occupancy grid
+and the whole bus is refused if one is not free.
 
 ## The design rules
 
