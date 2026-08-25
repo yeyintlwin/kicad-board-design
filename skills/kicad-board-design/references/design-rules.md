@@ -34,6 +34,11 @@ method rather than geometry; they are argued in `SKILL.md` and in
 Rules are cited to a file and a function. Line numbers drift; function names do
 not, so look for the name.
 
+**The commit hashes in this file name a history this repository does not carry.**
+This method and its boards were extracted from the project they were built in,
+and that project's git history did not come with them; the hashes are here as
+provenance for where each measurement came from, not as something to look up.
+
 Everything here was verified against the base-station scripts at commit
 `4d0765a`. Two warnings about that:
 

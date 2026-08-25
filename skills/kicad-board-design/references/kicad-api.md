@@ -23,6 +23,11 @@ A companion file, `pcbnew-python-traps.md`, holds the same ground as a numbered
 trap list with the raw probe transcripts. This file is the one to read first: it
 is organised by what you are trying to do.
 
+**The commit hashes in this file name a history this repository does not carry.**
+This method and its boards were extracted from the project they were built in,
+and that project's git history did not come with them; the hashes are here as
+provenance for where each measurement came from, not as something to look up.
+
 Every line number below was checked against commit `4d0765a`. The scripts are
 still moving, `route_board.py` fastest of all, so if a number does not land,
 search for the function name in the same breath — the function names are stable

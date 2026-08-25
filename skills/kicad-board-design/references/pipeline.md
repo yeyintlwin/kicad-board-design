@@ -5,6 +5,11 @@ board file the previous one saved. There is no build system, no in-memory
 pipeline object and no interactive editing. The `.kicad_pcb` file on disk is the
 interface between stages.
 
+**The commit hashes in this file name a history this repository does not carry.**
+This method and its boards were extracted from the project they were built in,
+and that project's git history did not come with them; the hashes are here as
+provenance for where each measurement came from, not as something to look up.
+
 Everything below was read from `examples/base-station/` at commit `f0b9cab`.
 Where a document in the repository disagrees with the code, the code is what is
 reported and the disagreement is named.

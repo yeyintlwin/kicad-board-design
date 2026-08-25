@@ -8,6 +8,11 @@ The numbers matter more than the prose. "The pruner deleted 56 tracks and broke
 ten nets" tells you what a bad cleanup pass looks like; "be careful with
 pruning" does not.
 
+**The commit hashes in this file name a history this repository does not carry.**
+This method and its boards were extracted from the project they were built in,
+and that project's git history did not come with them; the hashes are here as
+provenance for where each measurement came from, not as something to look up.
+
 **Where the evidence comes from.** Every claim below was read from the
 on-disk file it cites, at commit `4d0765a`, or from the commit message that
 recorded the measurement. Line numbers drift; the function and constant names
