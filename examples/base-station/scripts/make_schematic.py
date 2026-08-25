@@ -38,7 +38,15 @@ PROJECT = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(PROJECT))
 OUT = os.path.join(PROJECT, "base-station.kicad_sch")
 
-KICAD_SYMBOLS = r"C:\Users\hwckv\AppData\Local\Programs\KiCad\10.0\share\kicad\symbols"
+# The stock symbol libraries. KICAD_SYMBOLS overrides it, for a KiCad that is
+# not where the installer puts it - the same escape hatch verify.sh gives
+# KICAD_CLI. An absolute path was hardcoded here once; it named one machine's
+# user account and worked nowhere else.
+KICAD_SYMBOLS = os.environ.get(
+    "KICAD_SYMBOLS",
+    os.path.join(os.environ.get("LOCALAPPDATA", ""),
+                 "Programs", "KiCad", "10.0", "share", "kicad", "symbols"),
+)
 LOCAL_SYMBOLS = os.path.join(PROJECT, "base-station.kicad_sym")
 
 SHEET_UUID = "cdeea870-96e2-52a8-8326-c8ec777122e8"
