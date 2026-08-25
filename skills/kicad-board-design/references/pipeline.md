@@ -371,6 +371,197 @@ through place — which is 1,301 s, everything except the 3 s preview.
 
 ---
 
+## Changing a board that is already routed
+
+Everything above describes building a board from nothing. That is the rarer job.
+The common one is a board whose copper is finished and hand-tuned, where a
+handful of parts changed — and running the from-nothing sequence on it destroys
+the work.
+
+The two commands that clear copper are not interchangeable, and only one of them
+appeared anywhere in this document before:
+
+| Command | What it removes | What survives |
+|---|---|---|
+| `zones.py --strip` | every `BS_` zone, then every top-level `(segment`, `(arc` and `(via` block in the file | footprints, graphics, nets, groups |
+| `zones.py --no-pours` | the two `BS_` ground pours only | every track and via, including the ground stitching |
+
+Both start the same way: `main()` (`zones.py:210`) calls
+`strip_generated_zones()` on the file text, which deletes every zone carrying the
+`BS_` name prefix. `--strip` then loops `strip_blocks()` over `segment`, `arc`
+and `via`, writes, and **returns at line 237** — before `require_gnd`, before the
+pour polygon is computed, before anything is written back. A board that has been
+stripped has no copper and no zones on it at all.
+
+`--no-pours` runs the whole of the rest of `main()` with the pour list empty
+(`blocks = [] if no_pours else [...]`, line 248), so the file is rewritten with
+its tracks and vias untouched and no ground plane on either face. The script
+says so on the way out, in capitals.
+
+### The sequence
+
+| | Command | Run it when | Reads | Writes |
+|---|---|---|---|---|
+| 0 | `import_netlist.py` | the schematic changed | `.kicad_sch` via `kicad-cli`, the board | footprints, nets, pad bindings |
+| 1 | `place_parts.py` | a part was added, removed or moved | the `PLACE` table, the board | position and rotation of the listed refs, nothing else |
+| 2 | `route_group.py "<block>" --dry-run` | always, first | the board | nothing |
+| 3 | `route_group.py "<block>"` | to redraw the block | the board, `place_board.BLOCKS` | that block's tracks and vias |
+| 4 | `route_between.py --only "<net>"` | a changed net has pads outside the block | the board | tracks and vias joining that net's islands |
+| 5 | `merge_bridges.py` | the new copper dives more than once on one net | the board | via pairs deleted, hops moved down |
+| 6 | `prune.py` | a removed part left a stub | the board, KiCad's connectivity engine | dangling tracks and vias deleted |
+| 7 | `zones.py` | always, after any copper change | the board text, `place_board`'s frame | both pours, rewritten unfilled |
+| 8 | `verify.sh` | always, last | the schematic and the board | the reports **and the board** — it refills the zones |
+
+Rows 0 to 7 need KiCad's own `python.exe`. Row 8 is POSIX `sh` driving
+`kicad-cli`, and takes `KICAD_CLI` from the environment.
+
+**Every row is its own process, and that is not a style choice.** On KiCad
+10.0.3 a `BOARD.Remove()` followed by any further read of the board hands back
+undowncast swig pointers — `board.GetTracks()` itself eventually raises
+`SwigPyObject is not iterable`. So removal and routing cannot share an
+interpreter. `route_group.py` spawns `rip.py` as a subprocess for exactly this
+reason (`route_group.py:299-302`), and `prune.py --dry-run` reports and then
+*refuses to also prune in the same run*, telling you to run the command twice
+(`prune.py:42-47`).
+
+**`route_group.py` saves the board and then reports failure.** The save is at
+line 421-422; the whole/broken tally that decides the exit code is computed at
+lines 429-439 and returned at line 457. A non-zero exit means a net came out in
+more than one piece — on a board that has already been written. Read the table,
+do not read the exit code alone.
+
+### The router cannot see a zone, so taking the pours off is optional
+
+This is worth stating because the natural assumption is the opposite one: that
+copper poured over the board must be in the router's way, and has to come off
+before anything is redrawn. It is not, and it does not.
+
+- `stitching.read_geometry()` (`lib/stitching.py:40`) walks `board.GetTracks()`.
+  That returns `PCB_TRACK` and `PCB_VIA` items. Zones are not tracks and never
+  appear.
+- `route_board.build_occupancy(pads)` (`route_board.py:496`) is handed a pad
+  list. It blocks the board edge from `BOARD_L/T/R/B`, blocks
+  `ANTENNA_RULE_AREA` — a module constant, not a zone read off the board — and
+  then stamps pad halos. It never opens a zone.
+- `stitching.build_occupancy()` (`lib/stitching.py:79`) calls that, then lays the
+  track and via list on top. Still no zone.
+- The only `board.GetArea()` call in the router is in `prune_dangling()`
+  (`route_board.py:1757`), and the only other one in the whole script directory
+  is the mirror of it in `prune.py:52`.
+
+So `zones.py --no-pours` buys three things, none of them correctness:
+
+1. **Honesty.** The `filled_polygon` blocks in the file describe the copper as it
+   was when the zones were last filled. Change a track and they are wrong.
+   Nothing downstream is misled by that in this flow, but a person looking at the
+   board is.
+2. **File size and load time.** The two filled pours are the bulk of the
+   `.kicad_pcb`, and every `LoadBoard` and `SaveBoard` carries them.
+3. **Legibility.** Copper being worked on is easier to see against bare board.
+
+And it costs one thing. `prune_dangling()` builds its skip set as
+`{GND_NET} | {every poured net's name}`. With the pours gone, the second half is
+empty. On these two boards that changes nothing, because GND is skipped by name
+regardless and GND is the only net either board pours. On a board that pours a
+second net — a supply plane, say — pruning with the pours off would offer that
+net's copper to `TestTrackEndpointDangling`, which has no way of knowing a pour
+was going to cover it. **Put the pours back before pruning.**
+
+### What must never run on a finished board
+
+**`place_board.py`.** `main()` calls `place_footprints()`, which reaches
+`lib/layout.py:198-200` and does `SetPosition()` and `SetOrientationDegrees()` on
+every footprint named in `BLOCKS`; `add_mechanical()` does the same to the four
+M3 holes and the three fiducials. Nothing in either file removes a track. The
+result is not a board that fails — it is a board where pads have moved out from
+under copper that has not, so tracks end in the middle of nowhere and the
+connectivity engine quietly disagrees with the schematic. There is a second cost:
+the base station's `place_board.py` never calls `layout.strip_groups()` — only
+the table display's does — so each run adds a fresh `PCB_GROUP` per block. The
+board on disk already carries `5V BUCK` and `INDICATORS + SETUP` twice.
+`place_parts.py` exists for this case and says so in its own docstring.
+
+**`route_board.py`.** `require_clean_board()` (`route_board.py:444`) counts
+`board.GetTracks()` and exits on any non-zero result, with a message naming
+`zones.py --strip` as the fix. Taking that advice on a hand-tuned board throws
+the board away.
+
+**`zones.py --strip`.** Legitimate only immediately before a full
+`route_board.py` run.
+
+**`import_netlist.py --restage`.** Without the flag, `fresh = set(added)` — only
+genuinely new footprints go to the staging strip, because `sync_footprints()` has
+already restored position, orientation and flip for everything it reloaded. With
+the flag, `fresh = set(footprints)` (`import_netlist.py:496`) and every footprint
+on the board is moved, rotated to zero and unflipped. The comment above that line
+records what it cost the first time: the barrel jack and all three module
+sockets, every one of them routed.
+
+**`stitch.py`.** Not idempotent, and the numbers are measurable rather than
+argued. The committed board carries 72 GND vias, which is 18 clusters of four at
+the 18 mm lattice pitch. `stitch.py --dry-run` on that same board reports
+22 clusters placed, 8 points skipped, 88 vias. Comparing the positions it would
+choose against the vias already on the board: **all 72 existing vias sit exactly
+on points it asks for again, and 16 of its 88 are new.** The reason is
+`via_fits()` (`route_board.py:642`), which treats a cell whose owner is the net
+doing the asking as free — a GND via does not block a GND via. The standalone
+script is a lattice pass for a board that has none.
+
+**`straighten.py`** is not forbidden, but it has no way to be aimed. Its only
+argument is `--dry-run` (`straighten.py:193`); it takes the net list as every
+non-GND net on the board (`straighten.py:203`), and it finishes by removing every
+non-GND `PCB_TRACK` and re-adding the whole set from its in-memory list. Chains
+it did not shorten come back at their original coordinates, so the copper is
+unchanged in shape — but the operation is board-wide by construction. Run it
+deliberately, on the whole board, or not at all.
+
+### The hole in this: per-block stitching cannot be regenerated
+
+If ground vias inside one block are lost, there is no command that puts them
+back. The three-pass stitching — a return via beside each signal via, a tie for
+each ground pad that has no via near it, then the lattice over what is left — is
+`add_stitching_vias()` inside `route_board.py`, and it consumes two things only
+a live routing run has: the occupancy grid as every routed net has mutated it,
+and `SIGNAL_VIAS`, a module global appended to inside `emit()`. The standalone
+`stitch.py` reproduces the lattice pass only, takes no bounding box, and would
+duplicate the lattice that is already there.
+
+The remedies are hand-placing the vias in the pcbnew GUI, or a full strip and
+re-route. Neither is good, and naming that is better than implying a command
+exists.
+
+The ordinary per-block flow does not create this situation. `route_group.py`
+builds its net list from `links()` (`route_group.py:115`), which filters
+`p["net"] != GND` at line 125, and that same list is what it hands `rip.py`. GND
+is never in a rip that the pipeline generates. **Adding it by hand is what
+creates the hole.**
+
+### Two questions this does not answer
+
+**Can a stale filled pour mislead a DRC run?** In this flow, no: `verify.sh`
+always passes `--refill-zones`, so the fill is rebuilt before any violation is
+reported. The claim that *nothing* reads fill data is too strong, though — two
+things in the repository do. `lib/design.py`'s `pour_islands()` parses
+`filled_polygon` blocks out of the board text, and the standalone
+`design.py <board.kicad_pcb>` summary calls it; `lib/stitching.py`'s
+`orphan_islands()` does the same, and the **table display's** `stitch.py` calls
+it to find pour fragments with no via in them. Neither is reachable from any
+base-station script. Both docstrings say they are only meaningful after a refill.
+What a hand-run `kicad-cli pcb drc` without `--refill-zones` reports against a
+stale fill is not answered anywhere in this code, because nothing here does that.
+
+**Does rule 7 bind a change where the part itself changed?** Rule 7 says a placed
+part does not move, and that a routing failure is never the argument for moving
+one. `place_parts.py` exists to move parts on a board that is already routed, and
+its docstring frames the case as legitimate: parts genuinely added or replaced by
+a schematic change, placed one at a time rather than by re-running the whole
+table. The two are in tension and the code does not resolve it. What the code
+does say is narrower and is not in doubt: the reason a part may not move is never
+that a track was awkward — `route_group.py:377-383` says so at the point of
+failure, and points at the routing order and the constants instead.
+
+---
+
 ## The expensive stage, and what follows from it
 
 The router is 1,200 of the 1,304 seconds. Every structural decision in this

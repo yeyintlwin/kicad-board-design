@@ -132,6 +132,90 @@ Two of these are worth a sentence more, because they are the ones people undo:
 - **Rule 15 is held by a price too.** A maximum cut length only turns one long
   diagonal into two long diagonals. `lib/spiral.py` draws the reference shape.
 
+## Changing a finished board
+
+The pipeline above builds a board from nothing. Changing one that is already
+routed is a different sequence, and it used to be undocumented — so the only
+copper-removal command named anywhere was `zones.py --strip`.
+
+> **`--strip` is for starting the board again.** It removes every `BS_` zone,
+> then every `(segment`, `(arc` and `(via` block in the file: all copper, both
+> layers, every net, including the ground stitching. It returns before it can
+> pour anything back.
+>
+> **`--no-pours` takes only the two ground planes** and leaves every track and
+> via standing. It is also optional — see below.
+
+| | Command | Run it when |
+|---|---|---|
+| 0 | `import_netlist.py` | the schematic changed. **Never `--restage`**: that throws every footprint back to the staging strip, position, rotation and flip |
+| 1 | `place_parts.py` | a part was added, removed or moved. **Never `place_board.py`** |
+| 2 | `route_group.py "<block>" --dry-run` | always. It writes nothing, rips nothing, and tells you whether the block still routes |
+| 3 | `route_group.py "<block>"` | to redraw the block. It rips inside the block's own rectangle first, in a child process |
+| 4 | `route_between.py --only "<net>"` | a changed net has pads outside the block |
+| 5 | `merge_bridges.py` | the new copper dives more than once on one net. Whole board — read the dry run before letting it write |
+| 6 | `prune.py` | a removed part left a stub. Run it twice: `--dry-run` reports, a plain run prunes |
+| 7 | `zones.py` | always. The fill in the file describes copper that has changed; this throws it away and rewrites both pours unfilled |
+| 8 | `verify.sh` | always. The only thing that fills the pours, and the only thing that checks the copper against the schematic |
+
+Rows 0 to 7 need KiCad's own `python.exe`, and each needs its own process; row 8
+is a POSIX shell script driving `kicad-cli`. `board.Remove()` leaves the swig
+layer handing back undowncast pointers for anything read afterwards — which is
+why ripping lives in `rip.py`, pruning in `prune.py`, and why `prune.py
+--dry-run` reports and refuses to also prune.
+
+`route_group.py` exits 1 when a net in the block ends up in more than one piece,
+**and it still saves the board** — the save happens before the whole/broken
+tally is even computed. A zero exit is not the same as "the block routed": read
+the table it prints.
+
+### Taking the ground planes off is optional
+
+Worth saying plainly, because the opposite is the natural assumption. No script
+in the router can see a zone. `read_geometry` walks `board.GetTracks()`, which
+returns tracks and vias and never zones; `route_board.build_occupancy` is handed
+pads and blocks the board edge from constants, and the shared
+`stitching.build_occupancy` adds only that track and via list on top. The one
+`board.GetArea()` call in the whole router is in `prune_dangling`.
+
+So `zones.py --no-pours` is housekeeping, not correctness:
+
+- the fill data in the file is stale the moment copper changes, so anything you
+  look at before a refill is lying;
+- the two `filled_polygon` blocks are most of the file's bulk, and every load and
+  save carries them;
+- your own copper is easier to see in the GUI without them.
+
+One caveat comes with it. `prune` takes its skip list from `board.GetArea()`, and
+with the pours gone that list is empty. On these two boards nothing changes — GND
+is skipped by name as well, and GND is the only poured net — but on a board that
+pours a second net, pruning with the pours off would let `prune` delete that net's
+copper. **If you take the pours off, put them back before you prune.**
+
+### What must not run on a finished board
+
+| | Why |
+|---|---|
+| `place_board.py` | `SetPosition` and `SetOrientationDegrees` on every footprint in `BLOCKS`, every M3 hole and every fiducial — and it does **not** delete tracks. The pads move out from under copper that stays exactly where it was, and connections break silently. It also leaves another set of duplicate groups each run: the base station's copy never calls `layout.strip_groups`, and its board already carries `5V BUCK` and `INDICATORS + SETUP` twice. Use `place_parts.py`. |
+| `route_board.py` | `require_clean_board()` aborts on any track, and its message tells you to run `zones.py --strip` — which costs the whole hand-tuned board. |
+| `zones.py --strip` | The start-again button. Legitimate only before a full `route_board.py` run. |
+| `import_netlist.py --restage` | Forces every footprint back to staging, not only the new ones. It once moved the barrel jack and all three module sockets, every one of them routed. |
+| `stitch.py` | Not idempotent, and measured: the board carries 72 ground vias at 18 lattice centres, and `stitch.py --dry-run` on that same board reports 22 clusters and 88 vias. All 72 of the vias already there sit on points it would ask for again, because a cell owned by the net asking for it reads as free — so a re-run duplicates every one of them and adds four more clusters. |
+| `straighten.py` | Not forbidden, but its only flag is `--dry-run` and nothing confines it to a block: it walks every non-GND net, then deletes every non-GND track on the board and re-lays the lot from its own list. Run it deliberately and board-wide, or not at all. |
+
+### The gap this leaves
+
+If ground stitching inside one block is destroyed, **nothing regenerates it for
+that block.** `stitch.py` takes no box and would duplicate the lattice that is
+already there; the richer three-pass stitching — a return via beside each signal
+via, a tie per ground pad, then the lattice — lives only inside
+`route_board.add_stitching_vias`, which runs only on an empty board. Put the vias
+back by hand in pcbnew, or accept a full strip and re-route.
+
+The normal per-block flow does not destroy them. `route_group.py` builds its rip
+list from `links()`, which drops GND, so the lattice is never in the rip. **Do
+not add GND to a rip by hand.**
+
 ## Read this first if you are about to write pcbnew code
 
 `references/kicad-api.md`. Two of the traps in it cost a day each and neither
