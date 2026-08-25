@@ -20,7 +20,8 @@ references, and design a board the same way.
 Written against KiCad 10. The API traps in
 `skills/kicad-board-design/references/kicad-api.md` and
 `skills/kicad-board-design/references/pcbnew-python-traps.md` were probed
-against 10.0.3; the boards here were last opened with 10.0.5.
+against 10.0.3, and the scripts were last run against 10.0.5. Both boards record
+only `(generator_version "10.0")`, so the file itself does not narrow it further.
 
 **Cloning on Windows.** The longest path in the repository is 106 characters,
 and Windows' 260-character default applies to the whole absolute path — so a
