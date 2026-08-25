@@ -74,7 +74,14 @@ def main():
 
     def mark(x, y, ch, over=""):
         key = (int(x / step), int(y / step))
-        if grid.get(key) in over or key not in grid:
+        # THE ORDER OF THESE TWO TESTS IS THE WHOLE THING, do not "tidy" it.
+        # `over` is a string of the characters this mark may overwrite, and
+        # grid.get returns None for a cell nothing has claimed yet - so on an
+        # empty cell the right-hand test reads `None in ".:"`, which is a
+        # TypeError, not False. Asking `key not in grid` first short-circuits
+        # before None can reach the `in`. Written the other way round this
+        # crashed on the first via that landed on open board.
+        if key not in grid or grid.get(key) in over:
             grid[key] = ch
 
     for t in board.GetTracks():
