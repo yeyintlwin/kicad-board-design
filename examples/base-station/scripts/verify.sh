@@ -4,6 +4,13 @@
 # POSIX sh, so it runs under Git Bash on Windows and under a normal shell
 # elsewhere. Override KICAD_CLI if your KiCad lives somewhere else:
 #     KICAD_CLI=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli scripts/verify.sh
+#
+# WHAT A NON-ZERO EXIT MEANS
+# --severity-all and --exit-code-violations together make kicad-cli return
+# non-zero on WARNINGS as well as on errors, so `== clean ==` prints only when
+# there are neither. A non-zero exit means go and read the report; it does not
+# mean the board is broken. Both reports land in fabrication/reports/, as
+# erc.txt and drc.txt.
 set -eu
 
 KICAD_CLI=${KICAD_CLI:-"$LOCALAPPDATA/Programs/KiCad/10.0/bin/kicad-cli.exe"}

@@ -282,9 +282,10 @@ on the routed board were shorter than 0.6 mm and 155 of them were a single
 0.1 mm grid step. The rule it enforces: if a track turns, the turn is one 45
 degree diagonal. Result, from the commit: 710 signal segments down to 605 over
 36 chains, DRC errors 0 to 0, DRC warnings 1 to 2. The extra warning is the
-0.1237 mm neck where two `+5V` tracks meet, and it is the one the board still
-carries — so straightening did not arrive free. A shorter path pulls two tracks
-of the same net together at the join, and the connection-width rule notices.
+0.1237 mm neck where two `+5V` tracks meet — so straightening did not arrive
+free. A shorter path pulls two tracks of the same net together at the join, and
+the connection-width rule notices. The board no longer carries it: the DRC
+report is at zero violations today, and the current state is the table below.
 
 Two things about it are worth carrying:
 
@@ -331,23 +332,23 @@ filled".
 Both reports go to `fabrication/reports/`, not to `reports/`. There is no
 `reports/` directory; `build/` is where the preview page and the renders live.
 
-Current state of the board at `f0b9cab`, from
-`fabrication/reports/drc.txt` in that commit — not from a summary of it:
+Current state of the board, read out of `fabrication/reports/erc.txt` and
+`fabrication/reports/drc.txt` after a fresh `verify.sh` — not from a summary of
+them, and reproducible by running it:
 
 | Report heading | Count | What |
 |---|---|---|
 | ERC messages | 0 errors, 0 warnings | clean |
-| DRC violations | 2, both warnings | a 0.1237 mm neck where two `+5V` tracks meet, and one silkscreen overlap between D3's outline and C2's reference |
-| unconnected pads | 1, **error** | the two `BS_` ground pours, `BS_GND_F` and `BS_GND_B`, are not connected to each other |
-| Footprint errors | 7, all warnings | `extra_footprint` on the four M3 holes and the three fiducials — board-only parts with no schematic symbol |
+| DRC violations | 0 | clean — the 0.1237 mm `+5V` neck and the D3/C2 silkscreen overlap that earlier reports carried are both gone |
+| unconnected pads | 0 | clean — the two `BS_` ground pours are joined |
+| Footprint errors | 7, all warnings | `extra_footprint` on the four M3 holes and the three fiducials — board-only parts with no schematic symbol, so parity has nothing to match them against |
 
-The board is **not** DRC clean, and verify.sh does not pass on it. The script
-runs `set -eu` and passes `--exit-code-violations`, so `kicad-cli` returns
-non-zero on that report and the script stops before printing its own
-`== clean ==`. The commit that introduced `merge_bridges.py` describes the same
-state in words — "DRC unchanged at one silkscreen warning, one pour fragment and
-the seven board-only footprints" — which is the honest reading: three of the four
-rows are accepted, and the pour fragment is real work left to do.
+Every check on the copper is clean, and verify.sh still does not reach its own
+`== clean ==`. The seven board-only footprints are the only thing left, they are
+warnings rather than errors, and `--severity-all --exit-code-violations` makes a
+warning a non-zero exit exactly like an error — so `set -eu` stops the script on
+the line before. A non-zero exit from verify means read the report; it does not
+mean the board is broken.
 
 ---
 
