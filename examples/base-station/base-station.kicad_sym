@@ -7,7 +7,7 @@
 		(property "Reference" "U" (at 0 12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "XIAO_ESP32S3" (at 0 -12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "BaseStation:XIAO_Socket" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "docs/hardware/source-docs/xiao-esp32-s3/schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/xiao-esp32-s3-schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "Seeed Studio XIAO ESP32-S3 (standard) on a 2x7 socket; base-station gateway, user-installed" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "XIAO_ESP32S3_0_1"
 			(rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -34,7 +34,7 @@
 		(property "Reference" "U" (at 0 12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "XIAO_ESP32C3" (at 0 -12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "BaseStation:XIAO_Socket" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "docs/hardware/source-docs/xiao-esp32-c3/schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/xiao-esp32-c3-schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "Seeed Studio XIAO ESP32-C3 on a 2x7 socket; base-station table radio, user-installed" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "XIAO_ESP32C3_0_1"
 			(rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -61,7 +61,7 @@
 		(property "Reference" "U" (at 0 12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "W5500_Module" (at 0 -12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "BaseStation:W5500_Socket" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "hardware/base-station/datasheets/USR-ES1.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/USR-ES1.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "USR-ES1 / WIZ850io W5500 Ethernet module, 3.3 V only, socketed and user-installed" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "W5500_Module_0_1"
 			(rectangle (start -7.62 8.89) (end 7.62 -8.89) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -86,7 +86,7 @@
 		(property "Reference" "U" (at 0 8.89 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "AP2114H-3.3" (at 0 -8.89 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "hardware/base-station/datasheets/AP2114H-3.3TRG1.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/AP2114H-3.3TRG1.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "5 V to 3.3 V LDO, 1 A, ceramic-stable. SOT-223 (H) pinout: 1 GND, 2 VOUT, 3 VIN, tab = pin 2 = VOUT. The (HA) variant is a different pin order and is NOT interchangeable." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "AP2114H-3.3_0_1"
 			(rectangle (start -7.62 7.62) (end 7.62 -7.62) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -102,7 +102,7 @@
 		(property "Reference" "U" (at 0 16.51 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "TPS5430" (at 0 -16.51 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "hardware/base-station/datasheets/TPS5430DDAR.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/TPS5430DDAR.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "5.5-36 V to 5 V, 3 A, 500 kHz non-synchronous buck. PIN ORDER NOT READ OFF THE SAVED PDF - check against TI's pinout drawing before Gerbers." (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "TPS5430_0_1"
 			(rectangle (start -7.62 15.24) (end 7.62 -15.24) (stroke (width 0.254) (type default)) (fill (type background)))

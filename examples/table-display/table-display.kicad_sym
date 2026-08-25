@@ -7,7 +7,7 @@
 		(property "Reference" "U" (at 0 15.24 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "XIAO_ESP32C3" (at 0 12.7 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "RF_Module:MCU_Seeed_ESP32C3" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "docs/hardware/source-docs/xiao-esp32-c3/schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/xiao-esp32-c3-schematic-v1.3.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "Seeed Studio XIAO ESP32-C3, user soldered" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "XIAO_ESP32C3_0_1"
 			(rectangle (start -7.62 10.16) (end 7.62 -10.16) (stroke (width 0.254) (type default)) (fill (type background)))
@@ -36,7 +36,7 @@
 		(property "Reference" "J" (at 0 33.02 0) (effects (font (size 1.27 1.27))))
 		(property "Value" "E0213A179_FPC" (at 0 -33.02 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "TableDisplay:Hirose_FH34SRJ-24S-0.5SH_1x24-2MP_P0.50mm_Horizontal" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
-		(property "Datasheet" "docs/hardware/source-docs/weact-2.13/panel-bwr-E0213A179.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+		(property "Datasheet" "datasheets/weact-2.13-panel-bwr-E0213A179.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(property "Description" "E0213A179 24-pin raw e-paper panel FPC, exact datasheet pin names" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 		(symbol "E0213A179_FPC_1_1"
 			(rectangle (start -7.62 30.48) (end 7.62 -30.48) (stroke (width 0.254) (type default)) (fill (type background)))

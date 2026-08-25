@@ -114,14 +114,14 @@ VARIANTS = [
     {
         "name": "XIAO_ESP32S3",
         "index": 1,
-        "datasheet": "docs/hardware/source-docs/xiao-esp32-s3/schematic-v1.3.pdf",
+        "datasheet": "datasheets/xiao-esp32-s3-schematic-v1.3.pdf",
         "description": ("Seeed Studio XIAO ESP32-S3 (standard) on a 2x7 socket; "
                         "base-station gateway, user-installed"),
     },
     {
         "name": "XIAO_ESP32C3",
         "index": 2,
-        "datasheet": "docs/hardware/source-docs/xiao-esp32-c3/schematic-v1.3.pdf",
+        "datasheet": "datasheets/xiao-esp32-c3-schematic-v1.3.pdf",
         "description": ("Seeed Studio XIAO ESP32-C3 on a 2x7 socket; "
                         "base-station table radio, user-installed"),
     },
@@ -182,7 +182,7 @@ def write_symbols():
            build_ic_symbol(
                "AP2114H-3.3", LDO_PINS, "AP2114H-3.3",
                "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
-               "hardware/base-station/datasheets/AP2114H-3.3TRG1.pdf",
+               "datasheets/AP2114H-3.3TRG1.pdf",
                "5 V to 3.3 V LDO, 1 A, ceramic-stable. SOT-223 (H) pinout: "
                "1 GND, 2 VOUT, 3 VIN, tab = pin 2 = VOUT. The (HA) variant is "
                "a different pin order and is NOT interchangeable.",
@@ -190,7 +190,7 @@ def write_symbols():
            build_ic_symbol(
                "TPS5430", BUCK_PINS, "TPS5430",
                "Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm",
-               "hardware/base-station/datasheets/TPS5430DDAR.pdf",
+               "datasheets/TPS5430DDAR.pdf",
                "5.5-36 V to 5 V, 3 A, 500 kHz non-synchronous buck. PIN ORDER "
                "NOT READ OFF THE SAVED PDF - check against TI's pinout drawing "
                "before Gerbers.")])
@@ -479,7 +479,7 @@ def build_w5500_symbol():
         "(effects (font (size 1.27 1.27))))",
         '\t\t(property "Footprint" "BaseStation:W5500_Socket" (at 0 0 0) '
         "(effects (font (size 1.27 1.27)) hide))",
-        '\t\t(property "Datasheet" "hardware/base-station/datasheets/USR-ES1.pdf" '
+        '\t\t(property "Datasheet" "datasheets/USR-ES1.pdf" '
         "(at 0 0 0) (effects (font (size 1.27 1.27)) hide))",
         '\t\t(property "Description" "USR-ES1 / WIZ850io W5500 Ethernet module, '
         '3.3 V only, socketed and user-installed" (at 0 0 0) '
