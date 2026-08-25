@@ -13,13 +13,15 @@ on-disk file it cites, at commit `4d0765a`, or from the commit message that
 recorded the measurement. Line numbers drift; the function and constant names
 do not, so both are given.
 
-**The board file no longer holds the copper these numbers describe.** Commit
-`4d0765a` stripped every track, via and zone — 605 segments and 192 vias — to
-start the routing again in the search rather than in post-passes on finished
-copper. The placement is untouched. So opening `base-station.kicad_pcb` will not
-reproduce the measurements below; they are history, and the scripts that made
-them are still the scripts. `examples/base-station/ROUTING-LOG.md` carries the
-routing on from there.
+**The board carries a different route from the one these numbers describe.**
+Commit `4d0765a` stripped every track, via and zone — 605 segments and 192 vias —
+to start the routing again in the search rather than in post-passes on finished
+copper. The placement is untouched. The board was then re-routed, and what is on
+disk today is 305 segments, 12 arcs, 95 vias and two poured ground planes. So
+opening `base-station.kicad_pcb` will not reproduce the measurements below; they
+belong to the run that was thrown away, and the scripts that made them are still
+the scripts. `examples/base-station/ROUTING-LOG.md` carries the routing on from
+there.
 
 **Two of the entries are still live problems**, not history: the settings file
 is not wired into anything (E2), and the ground stitching is not the separate

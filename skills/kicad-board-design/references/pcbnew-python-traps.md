@@ -31,7 +31,7 @@ because the fixes built on them are still the right fixes.
 | 8 | Fields made with `SetField()` | visible by default; every MPN lands on the silkscreen |
 | 9 | Pads override board clearance and mask | a "legal" track is two DRC violations |
 | 10 | `Dwgs.User` vs `User.Drawings` | board becomes unloadable; the API accepts both names |
-| 11 | `(embedded_fonts …)` appears 62 times | inserting at the first match writes inside a footprint; `LoadBoard` returns `None` |
+| 11 | `(embedded_fonts …)` appears once per footprint, plus one at board level | inserting at the first match writes inside a footprint; `LoadBoard` returns `None` |
 | 12 | `NETLIST` / `BOARD_NETLIST_UPDATER` absent | "Update PCB from Schematic" cannot be driven headlessly |
 | 13 | No autorouter, no Specctra DSN export | nothing to hand FreeRouting either |
 | 14 | `LoadBoard` on a bad file | sometimes `None`, sometimes a process abort — never an exception |
@@ -369,6 +369,15 @@ indents seen: [1, 2]
 top-level ones: 1 at char 727707 of 727729
 tail after it: '(embedded_fonts no)\n)\n'
 ```
+
+**The counts are an illustration; the rule is the finding.** The figures above
+come from a probe of the board as it then stood, and the board has grown since —
+today it carries 69 footprints and 70 `(embedded_fonts …)` elements. The
+transcript's own pair does not reconcile either: 54 footprints cannot hold 61
+nested elements, so one of those two numbers was already wrong when it was
+written, and this repository's history is squashed, so which one cannot be
+recovered now. What holds regardless of the totals is the shape — one element
+per footprint, plus exactly one at board level, last before the closing paren.
 
 **What it looks like when it goes wrong.** A text generator that searches for
 `(embedded_fonts` and inserts at the **first** match writes its graphics into the
